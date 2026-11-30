@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1a40">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sky's Chef">
+<title>Sky's Chef</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+</head>
+<body>
+<img id="backdrop" alt="">
+<div id="stage">
+  <div id="toast"></div>
+
+  <!-- Elegir vuelo de una ciudad -->
+  <div class="modal" id="m-city">
+    <div class="px-panel" style="width:1380px;padding:70px 56px 48px">
+      <div class="mtitle" id="city-title">Tokio</div>
+      <button class="btn btn-red xclose" onclick="Sfx.play('click');UI.modal('m-city',false)" aria-label="Cerrar">✕</button>
+      <div id="city-grid"></div>
+      <div id="city-detail"></div>
+      <div style="text-align:center;margin-top:26px"><button class="btn btn-gold" id="city-go" style="height:120px;padding:0 90px;font-size:64px">Volar ▶</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="m-pause"></div>
+  <div class="modal" id="m-results"></div>
+
+  <!-- Reto diario -->
+  <div class="modal" id="m-daily">
+    <div class="px-panel" style="width:1420px;padding:80px 60px 46px">
+      <div class="mtitle">Reto diario</div>
+      <button class="btn btn-red xclose" onclick="Sfx.play('click');UI.modal('m-daily',false)" aria-label="Cerrar">✕</button>
+      <div id="daily-body"></div>
+    </div>
+  </div>
+
+  <!-- Cómo se prepara cada platillo -->
+  <div class="modal" id="m-howto">
+    <div class="px-panel" style="width:1560px;padding:84px 50px 40px">
+      <div class="mtitle">¿Cómo se prepara?</div>
+      <div class="ht-cards" id="ht-cards"></div>
+      <div style="text-align:center;margin-top:26px"><button class="btn btn-gold" id="ht-go" style="height:116px;padding:0 90px;font-size:58px">¡A cocinar! ▶</button></div>
+    </div>
+  </div>
+
+  <!-- Apodo para el ranking -->
+  <div class="modal" id="m-alias">
+    <div class="px-panel" style="width:900px;padding:90px 60px 50px;display:flex;flex-direction:column;gap:30px;align-items:center">
+      <div class="mtitle">Tu apodo</div>
+      <button class="btn btn-red xclose" onclick="Sfx.play('click');UI.modal('m-alias',false)" aria-label="Cerrar">✕</button>
+      <div style="font-family:'DotGothic';font-size:38px;text-align:center">Así te verán los demás en el ranking.</div>
+      <input id="alias-in" maxlength="14" autocomplete="off" placeholder="Ej. Frito" style="width:100%;height:120px;font:700 60px Pixelify,monospace;text-align:center;border:8px solid var(--ink);border-radius:20px;background:#fff8ea;color:var(--ink)">
+      <button class="btn btn-gold" id="alias-ok" style="height:120px;width:100%;font-size:58px">Guardar</button>
+    </div>
+  </div>
+
+  <!-- Ajustes -->
+  <div class="modal" id="m-settings">
+    <div class="px-panel" style="width:820px;padding:90px 70px 60px;display:flex;flex-direction:column;gap:30px">
+      <div class="mtitle">Ajustes</div>
+      <button class="btn btn-red xclose" onclick="Sfx.play('click');UI.modal('m-settings',false)" aria-label="Cerrar">✕</button>
+      <button class="btn btn-gold" id="set-sound" style="height:120px;font-size:56px" onclick="Settings.sound()">Sonido: Sí</button>
+      <button class="btn btn-cream" style="height:120px;font-size:56px" onclick="Sfx.play('click');UI.modal('m-settings',false);UI.modal('m-help')">Cómo jugar</button>
+      <button class="btn btn-indigo" id="set-reset" style="height:120px;font-size:50px" onclick="Settings.reset(this)">Reiniciar progreso</button>
+    </div>
+  </div>
+
+  <!-- Cómo jugar / Notas -->
+  <div class="modal" id="m-help">
+    <div class="px-panel" style="width:1300px;padding:90px 70px 50px">
+      <div class="mtitle">Cómo jugar</div>
+      <button class="btn btn-red xclose" onclick="Sfx.play('click');UI.modal('m-help',false)" aria-label="Cerrar">✕</button>
+      <ol class="help">
+        <li>Los pasajeros piden un platillo en su burbuja azul. La barra de al lado es su paciencia.</li>
+        <li>Toca un <b>ingrediente crudo</b> (naranja) para mandarlo a su estación: olla, plancha o freidora.</li>
+        <li>Cuando la estación brille en verde, tócala para pasar lo cocinado a un plato. ¡No lo dejes quemar!</li>
+        <li>Toca ingredientes en crema (huevo, pan, nori…) para completar el plato.</li>
+        <li>Con el plato listo, toca la burbuja del pasajero o el plato para entregarlo.</li>
+        <li>En vuelos grandes hay de 1 a 4 pasillos: cambia con los botones 1–4. El número rojo avisa quién espera.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+<div id="rotate"><b>📱</b>Gira tu cel para jugar en horizontal</div>
+
+<script src="config.js"></script>
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-auth-compat.js"></script>
+<script src="firebase-firestore-compat.js"></script>
+<script src="img.js"></script>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
