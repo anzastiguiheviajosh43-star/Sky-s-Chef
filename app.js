@@ -1177,12 +1177,12 @@ window.RecipesData = {
     { id: 'tokio', name: 'Tokio', subtitle: 'Ruta Sakura', levels: build('tokio', 0) },
     { id: 'ny', name: 'Nueva York', subtitle: 'Puente Atlántico', levels: build('ny', 1) },
     { id: 'londres', name: 'Londres', subtitle: 'Expreso Real', levels: build('londres', 2) },
-    { id: 'cdmx', name: 'Ciudad de México', subtitle: 'Ruta del Ángel', levels: build('cdmx', 3), needStars: 75 }
+    { id: 'cdmx', name: 'Ciudad de México', subtitle: 'Ruta del Ángel', levels: build('cdmx', 3), needStars: 75, gemPrice: 60 }
   ];
   window.Levels = {
     city(id) { return CITIES.find(c => c.id === id); },
     get(id) { for (const c of CITIES) { const l = c.levels.find(x => x.id === id); if (l) return l; } return null; },
-    cityOpen(c) { return !c.needStars || ['tokio','ny','londres'].reduce((s, k) => s + Player.cityStars(k), 0) >= c.needStars; },
+    cityOpen(c) { return !c.needStars || (Player.s.cityUnlock || {})[c.id] || ['tokio','ny','londres'].reduce((s, k) => s + Player.cityStars(k), 0) >= c.needStars; },
     next(l) { const c = this.city(l.city); return c.levels[l.num] || null; }
   };
 })();
@@ -1400,7 +1400,8 @@ window.Orders = (function () {
 /* KitchenEngine: reloj de la partida, estaciones, platos y entregas */
 window.Kitchen = (function () {
   let L = null, st = null, raf = 0, last = 0;
-  const listeners = { tick: [], event: [], end: [] };
+  const listeners = { tick: [], event: [], end: [], revive: [] };
+  const REVIVE = 5;
   const emit = (k, d) => listeners[k].forEach(f => f(d));
   const up = (id) => Player.upgLevel(id);
 
@@ -1446,7 +1447,12 @@ window.Kitchen = (function () {
     const lost = Orders.tick(dt, cfg());
     if (lost) { st.lost += lost; Sfx.play('angry'); emit('event', { msg: lost > 1 ? 'Pasajeros molestos' : 'Un pasajero se molestó' }); }
     sync();
-    if (st.time <= 0 || st.served >= L.goal) finish();
+    if (st.served >= L.goal) finish();
+    else if (st.time <= 0) {
+      /* se acabó el tiempo: una vez por vuelo se ofrece revivir con gemas */
+      if (!st.revived && !L.daily) { st.time = 0; st.paused = true; Music.duck(0.15); emit('revive', st); }
+      else finish();
+    }
     emit('tick', st);
   }
   function sync() {
@@ -1523,6 +1529,8 @@ window.Kitchen = (function () {
     aisle(a) { if (a < L.aisles) { st.aisle = a; Sfx.play('click'); emit('tick', st); } },
     pause() { st.paused = true; Music.duck(0.15); },
     resume() { st.paused = false; last = performance.now(); Music.unduck(); },
+    revive() { if (!Player.spend(REVIVE, 'gems')) return false; st.revived = true; st.time = 30; st.paused = false; last = performance.now(); Music.unduck(); emit('tick', st); return true; },
+    giveUp() { st.revived = true; st.paused = false; finish(); },
     quit() { st.over = true; cancelAnimationFrame(raf); Music.unduck(); }
   };
   function serve(o, i) {
@@ -1554,7 +1562,7 @@ window.Kitchen = (function () {
     emit('end', { won, stars, gems, dailyPrize, coins: st.coins, score: st.score, served: st.served, lost: st.lost, level: L, levelUp });
   }
   return {
-    start, A, on(k, f) { listeners[k].push(f); },
+    start, A, REVIVE, on(k, f) { listeners[k].push(f); },
     get state() { return st; }, get level() { return L; }
   };
 })();
@@ -1860,7 +1868,9 @@ window.UI = (function () {
   const mapHud = chud('mapa', { title: 'Mapa de Destinos' });
   const cityEls = CITIES.map((c, i) => {
     const b = el('button', { class: 'city', 'data-c': c.id, style: { left: (150 + i * 390) + 'px' } }, `<img src="${A('city_' + c.id)}" alt=""><span class="nm">${c.name}</span><span class="meta"></span><span class="lk" style="display:none"><img src="${A('ic_lock')}" alt=""><span></span></span>`);
-    b.onclick = () => { Sfx.play('click'); if (!Levels.cityOpen(c)) { Sfx.play('buzz'); return toast('Junta ' + c.needStars + ' estrellas en las otras ciudades'); } openCity(c.id); };
+    b.onclick = () => { Sfx.play('click'); if (!Levels.cityOpen(c)) {
+      if (c.gemPrice) return confirmGems('Abrir ' + c.name, 'city_' + c.id, 'Junta ' + c.needStars + ' ⭐ en las otras ciudades o ábrela ya con gemas.', c.gemPrice, () => { P.s.cityUnlock = P.s.cityUnlock || {}; P.s.cityUnlock[c.id] = true; P.save(); toast('¡' + c.name + ' abierta!'); renderMap(); mapHud(); });
+      Sfx.play('buzz'); return toast('Junta ' + c.needStars + ' estrellas en las otras ciudades'); } openCity(c.id); };
     mapa.appendChild(b); return b;
   });
   function renderMap() {
@@ -1901,6 +1911,13 @@ window.UI = (function () {
     Sfx.play('click'); openCity(l.city, l);
   });
   window.Screens = { openCity, startLevel };
+  /* confirmación para gastar gemas */
+  function confirmGems(title, img, txt, price, onOk) {
+    $('#cf-title').textContent = title; $('#cf-img').src = A(img); $('#cf-txt').textContent = txt;
+    $('#cf-ok').innerHTML = `<img src="${A('ic_gem')}" style="width:54px;height:54px" alt="">${price}`;
+    $('#cf-ok').onclick = () => { if (!P.spend(price, 'gems')) { Sfx.play('buzz'); return toast('Te faltan gemas'); } modal('m-confirm', false); Sfx.play('coin'); onOk(); };
+    modal('m-confirm');
+  }
   function startLevel(l) { modal('m-city', false); modal('m-results', false); modal('m-daily', false); if (!l.daily) { P.s.lastLevel = l.id; P.save(); } go('kitchen', l); }
 
   /* ===================== PANELES POR CIUDAD (Recetas, Recompensas, Logros) ===================== */
@@ -2144,15 +2161,15 @@ window.UI = (function () {
   tienda.appendChild(el('div', { class: 'patch', id: 'tienda-gems', style: { left: '1515px', top: '28px', width: '68px', height: '62px', background: '#271a3e', fontSize: '30px' }, class: 'patch num', 'data-base': 30 }));
   hot('tienda', 'home', () => go('menu'), { x: 1648, y: 18, w: 100, h: 92 });
   const th = el('div', { class: 'tabs-h', style: { left: '300px', top: '150px' } }); tienda.appendChild(th);
-  const SHOPT = { recetas: 'Recetas', ingredientes: 'Ingredientes', decoracion: 'Decoración', packs: 'Packs' };
+  const SHOPT = { recetas: 'Recetas', ingredientes: 'Ingredientes', decoracion: 'Decoración', cofres: 'Cofres', packs: 'Packs' };
   Object.keys(SHOPT).forEach(k => { const b = el('button', { class: 'tab', 'data-t': k }, SHOPT[k]); b.addEventListener('click', () => { Sfx.play('click'); shopTab = k; renderTienda(); }); th.appendChild(b); });
   const spanel = el('div', { class: 'px-dark', style: { position: 'absolute', left: '220px', top: '246px', right: '40px', bottom: '40px', borderRadius: '28px', padding: '28px' } }); tienda.appendChild(spanel);
   const scards = el('div', { class: 'cards', style: { position: 'static', height: '100%' } }); spanel.appendChild(scards);
   const DECOR = [
-    { id: 'cortinas', name: 'Cortinas Sakura', img: 'decor_cortinas', cost: 750, desc: 'Cabina en flor' },
-    { id: 'linternas', name: 'Linternas', img: 'decor_linternas', cost: 900, desc: 'Luz cálida de feria' },
-    { id: 'vajilla', name: 'Vajilla Laca Roja', img: 'decor_vajilla', cost: 950, desc: 'Platos de Kioto' },
-    { id: 'uniforme', name: 'Uniforme 1964', img: 'decor_uniforme', cost: 1500, desc: 'Edición Olímpica' }
+    { id: 'cortinas', name: 'Cortinas Sakura', img: 'decor_cortinas', gems: 30, desc: 'Cabina en flor' },
+    { id: 'linternas', name: 'Linternas', img: 'decor_linternas', gems: 40, desc: 'Luz cálida de feria' },
+    { id: 'vajilla', name: 'Vajilla Laca Roja', img: 'decor_vajilla', gems: 45, desc: 'Platos de Kioto' },
+    { id: 'uniforme', name: 'Uniforme 1964', img: 'decor_uniforme', gems: 60, desc: 'Edición Olímpica' }
   ];
   const PACKS = [
     { id: 'p1', name: 'Puñado de monedas', img: 'pack_c1', gems: 5, coins: 400 },
@@ -2163,6 +2180,29 @@ window.UI = (function () {
     { id: 'g3', name: 'Cofre de gemas', img: 'pack_g3', cost: 5500, gemsOut: 40 }
   ];
 
+  /* cofres sorpresa: se pagan con gemas, dan premios al azar */
+  const CHESTS = [
+    { id: 'c1', name: 'Cofre de cabina', img: 'chest_closed', gems: 10, desc: '600–1,500 monedas', roll: () => ({ coins: 600 + 100 * Math.floor(Math.random() * 10) }) },
+    { id: 'c2', name: 'Cofre de capitán', img: 'chest_ajar', gems: 25, desc: 'Monedas + 1 mejora gratis', roll: () => ({ coins: 1500 + 250 * Math.floor(Math.random() * 7), upg: true }) },
+    { id: 'c3', name: 'Cofre dorado', img: 'chest_open', gems: 50, desc: 'Muchas monedas + 2 mejoras + gemas', roll: () => ({ coins: 4000 + 500 * Math.floor(Math.random() * 9), upg: 2, gems: 5 + Math.floor(Math.random() * 16) }) }
+  ];
+  function openChest(c) {
+    if (!P.spend(c.gems, 'gems')) { Sfx.play('buzz'); return toast('Te faltan gemas'); }
+    const r = c.roll(), lines = [];
+    if (r.coins) { P.s.coins += r.coins; lines.push('+' + fmt(r.coins) + ' monedas'); }
+    if (r.gems) { P.s.gems += r.gems; lines.push('+' + r.gems + ' gemas'); }
+    for (let n = 0; n < (r.upg === true ? 1 : r.upg || 0); n++) {
+      const opts = Object.values(P.UPGRADES).flat().filter(u => P.upgLevel(u.id) < u.max);
+      if (!opts.length) { P.s.coins += 1000; lines.push('+1,000 monedas'); continue; }
+      const u = opts[Math.floor(Math.random() * opts.length)]; P.s.upg[u.id] = P.upgLevel(u.id) + 1; lines.push(u.name + ' Nv. ' + P.s.upg[u.id]);
+    }
+    P.save();
+    const o = $('#ch-open'), img = o.querySelector('img'), tx = o.querySelector('.rw-txt');
+    tx.innerHTML = ''; img.src = A('chest_closed'); img.className = 'shake'; modal('m-chest'); Sfx.play('click');
+    setTimeout(() => { img.src = A('chest_ajar'); img.className = ''; }, 500);
+    setTimeout(() => { img.src = A('chest_open'); img.className = 'pop'; tx.innerHTML = lines.join('<br>'); Sfx.play('coin'); }, 950);
+  }
+  $('#ch-open').addEventListener('click', () => { modal('m-chest', false); renderTienda(); });
   function renderTienda() {
     $('#tienda-coins').textContent = fmt(P.s.coins); $('#tienda-gems').textContent = P.s.gems;
     th.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === shopTab));
@@ -2174,8 +2214,11 @@ window.UI = (function () {
     } else if (shopTab === 'ingredientes') {
       cards = P.UPGRADES.ingredientes.map(upgCard); scards.style.gridTemplateColumns = 'repeat(3,1fr)'; scards.style.gridTemplateRows = '1fr';
     } else if (shopTab === 'decoracion') {
-      cards = DECOR.map(d => { const own = P.s.decor[d.id]; return `<div class="card"><h3>${d.name}</h3><div class="art"><img src="${A(d.img)}" alt=""></div><div class="desc">${d.desc}</div><button class="btn ${own ? 'btn-cream' : 'btn-gold'}" data-buy="dec:${d.id}" ${own ? 'disabled' : ''}>${own ? 'Tuya' : `<img class="coin" src="${A('ic_coin')}" alt="">${fmt(d.cost)}`}</button></div>`; });
+      cards = DECOR.map(d => { const own = P.s.decor[d.id]; return `<div class="card"><h3>${d.name}</h3><div class="art"><img src="${A(d.img)}" alt=""></div><div class="desc">${d.desc}</div><button class="btn ${own ? 'btn-cream' : 'btn-gold'}" data-buy="dec:${d.id}" ${own ? 'disabled' : ''}>${own ? 'Tuya' : `<img class="coin" src="${A('ic_gem')}" alt="">${d.gems}`}</button></div>`; });
       scards.style.gridTemplateColumns = 'repeat(4,1fr)'; scards.style.gridTemplateRows = '1fr';
+    } else if (shopTab === 'cofres') {
+      cards = CHESTS.map(c => `<div class="card"><h3>${c.name}</h3><div class="art"><img src="${A(c.img)}" alt=""></div><div class="desc">${c.desc}</div><button class="btn btn-gold" data-chest="${c.id}"><img class="coin" src="${A('ic_gem')}" alt="">${c.gems}</button></div>`);
+      scards.style.gridTemplateColumns = 'repeat(3,1fr)'; scards.style.gridTemplateRows = '1fr';
     } else {
       scards.style.gridTemplateRows = 'repeat(2,1fr)'; scards.style.gridTemplateColumns = 'repeat(3,1fr)';
       cards = PACKS.map(p => `<div class="card"><h3>${p.name}</h3><div class="art"><img src="${A(p.img)}" alt=""></div><div class="desc" style="min-height:0">${p.coins ? fmt(p.coins) + ' monedas' : p.gemsOut + ' gemas'}</div><button class="btn btn-gold" data-buy="pack:${p.id}"><img class="coin" src="${A(p.coins ? 'ic_gem' : 'ic_coin')}" alt="">${p.coins ? p.gems : fmt(p.cost)}</button></div>`);
@@ -2183,13 +2226,14 @@ window.UI = (function () {
     scards.innerHTML = cards.join('');
   }
   scards.addEventListener('click', (e) => {
+    const ch = e.target.closest('[data-chest]'); if (ch) return openChest(CHESTS.find(c => c.id === ch.dataset.chest));
     const b = e.target.closest('[data-buy],[data-u]'); if (!b || b.dataset.u) return;
     const [k, id] = b.dataset.buy.split(':');
     let ok = false;
     if (k === 'rec') { const r = RecipesData.get(id); const lv = P.s.recipeLv[id] || 0; ok = P.spend(r.shopCost * (lv + 1)); if (ok) { P.s.recipeLv[id] = lv + 1; P.save(); } }
-    if (k === 'dec') { const d = DECOR.find(x => x.id === id); ok = P.spend(d.cost); if (ok) { P.s.decor[id] = true; P.save(); } }
+    if (k === 'dec') { const d = DECOR.find(x => x.id === id); ok = P.spend(d.gems, 'gems'); if (ok) { P.s.decor[id] = true; P.save(); } }
     if (k === 'pack') { const p = PACKS.find(x => x.id === id); if (p.coins) { ok = P.spend(p.gems, 'gems'); if (ok) P.addCoins(p.coins); } else { ok = P.spend(p.cost); if (ok) { P.s.gems += p.gemsOut; P.save(); } } }
-    Sfx.play(ok ? 'coin' : 'buzz'); toast(ok ? '¡Comprado!' : (k === 'pack' && id[0] === 'p' ? 'Te faltan gemas' : 'Te faltan monedas'));
+    Sfx.play(ok ? 'coin' : 'buzz'); toast(ok ? '¡Comprado!' : ((k === 'pack' && id[0] === 'p') || k === 'dec' ? 'Te faltan gemas' : 'Te faltan monedas'));
     renderTienda();
   });
 
@@ -2464,6 +2508,14 @@ window.UI = (function () {
     });
   }
   Kitchen.on('tick', () => { if (UI.current === 'kitchen') render(); });
+  /* revivir: +30 s por gemas, una vez por vuelo */
+  Kitchen.on('revive', (st) => {
+    $('#rv-txt').textContent = 'Llevas ' + st.served + ' de ' + Kitchen.level.goal + ' pasajeros';
+    $('#rv-yes').innerHTML = `+30 s · <img src="${A('ic_gem')}" style="width:50px;height:50px" alt="">${Kitchen.REVIVE}`;
+    modal('m-revive');
+  });
+  $('#rv-yes').addEventListener('click', () => { if (Kitchen.A.revive()) { Sfx.play('coin'); modal('m-revive', false); toast('¡+30 segundos!'); } else { Sfx.play('buzz'); toast('Te faltan gemas'); } });
+  $('#rv-no').addEventListener('click', () => { Sfx.play('click'); modal('m-revive', false); Kitchen.A.giveUp(); });
   Kitchen.on('event', (e) => {
     if (e.msg) { toast(e.msg, 1200); if (/molest/.test(e.msg)) setPose('att_worried', 1200); }
     if (e.serve) {

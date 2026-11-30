@@ -79,6 +79,35 @@
     </div>
   </div>
 
+  <!-- Revivir vuelo -->
+  <div class="modal" id="m-revive">
+    <div class="px-panel" style="width:900px;padding:90px 60px 50px;text-align:center">
+      <div class="mtitle">¡Se acabó el tiempo!</div>
+      <div id="rv-txt" style="font-size:46px;margin-bottom:16px"></div>
+      <div style="font-family:'DotGothic';font-size:34px;margin-bottom:34px">¿Usas gemas para seguir cocinando?</div>
+      <div style="display:flex;gap:30px;justify-content:center">
+        <button class="btn btn-cream" id="rv-no" style="height:116px;padding:0 50px;font-size:46px">Terminar</button>
+        <button class="btn btn-gold" id="rv-yes" style="height:116px;padding:0 50px;font-size:46px"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmar compra con gemas -->
+  <div class="modal" id="m-confirm">
+    <div class="px-panel" style="width:900px;padding:90px 60px 50px;text-align:center">
+      <div class="mtitle" id="cf-title">¿Confirmas?</div>
+      <img id="cf-img" alt="" style="height:200px;image-rendering:pixelated">
+      <div id="cf-txt" style="font-family:'DotGothic';font-size:36px;margin:18px 0 34px"></div>
+      <div style="display:flex;gap:30px;justify-content:center">
+        <button class="btn btn-cream" style="height:116px;padding:0 50px;font-size:46px" onclick="Sfx.play('click');UI.modal('m-confirm',false)">Cancelar</button>
+        <button class="btn btn-gold" id="cf-ok" style="height:116px;padding:0 50px;font-size:46px"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Abrir cofre -->
+  <div class="modal" id="m-chest"><div class="rw-open" id="ch-open" style="display:grid;position:static;width:1776px;height:1168px;background:none"><img alt=""><div class="rw-txt"></div><div class="rw-tap">Toca para continuar</div></div></div>
+
   <!-- Ajustes -->
   <div class="modal" id="m-settings">
     <div class="px-panel" style="width:820px;padding:90px 70px 60px;display:flex;flex-direction:column;gap:30px">
