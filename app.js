@@ -1240,7 +1240,7 @@ window.Daily = (function () {
       patience: base.patience * (mod.patience || 1), spawnEvery: base.spawnEvery * (mod.spawn || 1), plates: mod.plates || null
     };
   }
-  const REWARD = { coins: 600, gems: 15 };
+  const REWARD = { coins: 350, gems: 15 };
   return { today, level, REWARD,
     best() { const d = Player.s.dailyRun || {}; return d.date === today() ? d : { date: today(), best: 0, won: false, tries: 0 }; },
     /* guarda el intento; devuelve el premio si es la primera vez que se gana hoy */
@@ -1300,9 +1300,9 @@ window.Player = (function () {
       { id: 'horno', name: 'Horno Turbo', img: 'up_horno', desc: 'La freidora termina antes', base: 1200, max: 5 }
     ],
     ingredientes: [
-      { id: 'fideos', name: 'Fideos Artesanales', img: 'dish_ramen', desc: '+10 monedas por ramen', base: 900, max: 5 },
-      { id: 'pescado', name: 'Pescado Fresco', img: 'dish_sushi', desc: '+10 monedas por sushi', base: 1100, max: 5 },
-      { id: 'res', name: 'Carne Wagyu', img: 'dish_burger', desc: '+10 monedas por hamburguesa', base: 1300, max: 5 }
+      { id: 'fideos', name: 'Fideos Artesanales', img: 'dish_ramen', desc: '+3 monedas por ramen', base: 900, max: 5 },
+      { id: 'pescado', name: 'Pescado Fresco', img: 'dish_sushi', desc: '+3 monedas por sushi', base: 1100, max: 5 },
+      { id: 'res', name: 'Carne Wagyu', img: 'dish_burger', desc: '+3 monedas por hamburguesa', base: 1300, max: 5 }
     ],
     aeronave: [
       { id: 'asientos', name: 'Asientos Cómodos', img: 'up_asiento', desc: 'La paciencia baja más lento', base: 1800, max: 5 },
@@ -1341,7 +1341,7 @@ window.Player = (function () {
     spend(n, cur = 'coins') { if (s[cur] < n) return false; s[cur] -= n; save(); return true; },
     addXP(n) { s.xp += n; let up = false; while (s.xp >= 100) { s.xp -= 100; s.level++; up = true; } save(); return up; },
     upgLevel(id) { return s.upg[id] || 0; },
-    upgCost(u) { return Math.round(u.base * Math.pow(1.45, Math.max(0, api.upgLevel(u.id) - 1)) / 50) * 50; },
+    upgCost(u) { return Math.round(u.base * 1.8 * Math.pow(1.6, Math.max(0, api.upgLevel(u.id) - 1)) / 50) * 50; },
     buyUpgrade(u) {
       const lv = api.upgLevel(u.id); if (lv >= u.max) return 'max';
       if (!api.spend(api.upgCost(u))) return 'coins';
@@ -1356,7 +1356,7 @@ window.Player = (function () {
     chefPoints() { return Object.values(s.best || {}).reduce((a, b) => a + b, 0); },
     totalStars() { return Object.keys(s.stars).reduce((a, k) => a + api.cityStars(k), 0); },
     /* recompensas diarias: ciclo de 7 días */
-    DAILY: [{ t: 'coins', n: 100 }, { t: 'coins', n: 200 }, { t: 'gems', n: 5 }, { t: 'coins', n: 500 }, { t: 'recipe', n: 500 }, { t: 'coins', n: 1000 }, { t: 'chest', n: 1500 }],
+    DAILY: [{ t: 'coins', n: 80 }, { t: 'coins', n: 150 }, { t: 'gems', n: 5 }, { t: 'coins', n: 300 }, { t: 'recipe', n: 300 }, { t: 'coins', n: 500 }, { t: 'chest', n: 800 }],
     dailyAvailable() {
       const today = new Date().toDateString();
       return s.daily.lastClaim !== today;
@@ -1578,8 +1578,9 @@ window.Kitchen = (function () {
   function serve(o, i) {
     const r = RecipesData.get(o.recipe);
     const bonus = { ramen: up('fideos'), sushi: up('pescado'), burger: up('res') }[r.id] || 0;
-    const tip = Math.round(o.pat / 100 * 40 * (1 + 0.1 * up('sonrisa') + SHOP.bonus('tip')));
-    const gain = Math.round(r.price * (1 + SHOP.bonus('price'))) + tip + bonus * 10;
+    const tip = Math.round(o.pat / 100 * 12 * (1 + 0.1 * up('sonrisa') + SHOP.bonus('tip')));
+    /* economía: cada platillo paga ~30% de su precio de carta + propina + mejoras */
+    const gain = Math.round(r.price * 0.3 * (1 + SHOP.bonus('price'))) + tip + bonus * 3 + ((Player.s.recipeLv || {})[r.id] || 0) * 8;
     st.plates[i] = { parts: [], dish: null }; if (st.sel === i) st.sel = -1;
     Orders.deliver(o); st.served++; st.coins += gain; st.score += gain * 6 + Math.round(o.pat) * 3;
     Player.s.stats.served++;
@@ -1597,6 +1598,7 @@ window.Kitchen = (function () {
     let dailyPrize = null;
     if (L.daily) dailyPrize = Daily.record({ won, score: st.score });
     else { if (won) Player.setStars(L, stars); Player.setBest(L, st.score); }
+    if (won) st.coins += 40 * stars;   // premio por estrellas al aterrizar
     Player.addCoins(st.coins); Player.addGems(gems);
     const levelUp = Player.addXP(Math.round((won ? 30 + stars * 10 : 10) * (1 + SHOP.bonus('xp'))));
     Sfx.play(won ? 'win' : 'lose');
@@ -2019,7 +2021,7 @@ window.UI = (function () {
         <div class="rec-row"><b>Ingredientes</b><span class="rec-ings">${r.ingIcons.map(i => `<img src="${A(i)}" alt="">`).join('')}</span></div>
         <div class="rec-small">${r.ingText}</div>
         <div class="rec-row"><img src="${A('ic_clock')}" alt=""><span>${RecipesData.cookTimeText(r)}</span></div>
-        <div class="rec-row"><img src="${A('ic_coin')}" alt=""><span>${r.price + 25 * lv} monedas</span></div>
+        <div class="rec-row"><img src="${A('ic_coin')}" alt=""><span>${Math.round(r.price * 0.3) + 8 * lv} monedas + propina</span></div>
         <div class="rec-row">${stars(r.difficulty, 40)}<span>Dificultad ${r.difficulty}/3</span></div></div>
       <ol class="rec-steps">${r.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>`;
   }
@@ -2212,16 +2214,16 @@ window.UI = (function () {
     { id: 'p1', name: 'Puñado de monedas', img: 'pack_c1', gems: 5, coins: 400 },
     { id: 'p2', name: 'Bolsa de monedas', img: 'pack_c2', gems: 10, coins: 1000 },
     { id: 'p3', name: 'Caja de monedas', img: 'pack_c3', gems: 25, coins: 3000 },
-    { id: 'g1', name: 'Puñado de gemas', img: 'pack_g1', cost: 800, gemsOut: 5 },
-    { id: 'g2', name: 'Bolsa de gemas', img: 'pack_g2', cost: 2200, gemsOut: 15 },
-    { id: 'g3', name: 'Cofre de gemas', img: 'pack_g3', cost: 5500, gemsOut: 40 }
+    { id: 'g1', name: 'Puñado de gemas', img: 'pack_g1', cost: 1500, gemsOut: 5 },
+    { id: 'g2', name: 'Bolsa de gemas', img: 'pack_g2', cost: 4000, gemsOut: 15 },
+    { id: 'g3', name: 'Cofre de gemas', img: 'pack_g3', cost: 10000, gemsOut: 40 }
   ];
 
   /* cofres sorpresa: se pagan con gemas, dan premios al azar */
   const CHESTS = [
-    { id: 'c1', name: 'Cofre de cabina', img: 'chest_closed', gems: 10, desc: '600–1,500 monedas', roll: () => ({ coins: 600 + 100 * Math.floor(Math.random() * 10) }) },
-    { id: 'c2', name: 'Cofre de capitán', img: 'chest_ajar', gems: 25, desc: 'Monedas + 1 mejora gratis', roll: () => ({ coins: 1500 + 250 * Math.floor(Math.random() * 7), upg: true }) },
-    { id: 'c3', name: 'Cofre dorado', img: 'chest_open', gems: 50, desc: 'Muchas monedas + 2 mejoras + gemas', roll: () => ({ coins: 4000 + 500 * Math.floor(Math.random() * 9), upg: 2, gems: 5 + Math.floor(Math.random() * 16) }) }
+    { id: 'c1', name: 'Cofre de cabina', img: 'chest_closed', gems: 10, desc: '300–750 monedas', roll: () => ({ coins: 300 + 50 * Math.floor(Math.random() * 10) }) },
+    { id: 'c2', name: 'Cofre de capitán', img: 'chest_ajar', gems: 25, desc: 'Monedas + 1 mejora gratis', roll: () => ({ coins: 800 + 100 * Math.floor(Math.random() * 8), upg: true }) },
+    { id: 'c3', name: 'Cofre dorado', img: 'chest_open', gems: 50, desc: 'Muchas monedas + 2 mejoras + gemas', roll: () => ({ coins: 2000 + 250 * Math.floor(Math.random() * 9), upg: 2, gems: 5 + Math.floor(Math.random() * 16) }) }
   ];
   function openChest(c) {
     if (!P.spend(c.gems, 'gems')) { Sfx.play('buzz'); return toast('Te faltan gemas'); }
@@ -2250,7 +2252,7 @@ window.UI = (function () {
     let cards = []; scards.classList.remove('dense');
     if (shopTab === 'recetas') {
       P.s.recipeLv = P.s.recipeLv || {};
-      cards = RECIPES.filter(r => !r.mx && !r.city).map(r => { const lv = P.s.recipeLv[r.id] || 0, cost = r.shopCost * (lv + 1); return `<div class="card"><h3>${r.name}</h3><div class="art"><img src="${A(r.dish)}" alt=""></div><div class="desc" style="min-height:0">+25 por platillo · Nv. ${lv}/3</div><button class="btn btn-gold" data-buy="rec:${r.id}" ${lv >= 3 ? 'disabled' : ''}>${lv >= 3 ? 'MÁX' : `<img class="coin" src="${A('ic_coin')}" alt="">${fmt(cost)}`}</button></div>`; });
+      cards = RECIPES.filter(r => !r.mx && !r.city).map(r => { const lv = P.s.recipeLv[r.id] || 0, cost = Math.round(r.shopCost * 2.5 * (lv + 1) / 50) * 50; return `<div class="card"><h3>${r.name}</h3><div class="art"><img src="${A(r.dish)}" alt=""></div><div class="desc" style="min-height:0">+8 por platillo · Nv. ${lv}/3</div><button class="btn btn-gold" data-buy="rec:${r.id}" ${lv >= 3 ? 'disabled' : ''}>${lv >= 3 ? 'MÁX' : `<img class="coin" src="${A('ic_coin')}" alt="">${fmt(cost)}`}</button></div>`; });
       scards.style.gridTemplateColumns = 'repeat(3,1fr)'; scards.style.gridTemplateRows = 'repeat(2,1fr)';
     } else if (shopTab === 'ingredientes') {
       cards = P.UPGRADES.ingredientes.map(upgCard); scards.style.gridTemplateColumns = 'repeat(3,1fr)'; scards.style.gridTemplateRows = '1fr';
@@ -2285,7 +2287,7 @@ window.UI = (function () {
     const b = e.target.closest('[data-buy],[data-u]'); if (!b || b.dataset.u) return;
     const [k, id] = b.dataset.buy.split(':');
     let ok = false;
-    if (k === 'rec') { const r = RecipesData.get(id); const lv = P.s.recipeLv[id] || 0; ok = P.spend(r.shopCost * (lv + 1)); if (ok) { P.s.recipeLv[id] = lv + 1; P.save(); } }
+    if (k === 'rec') { const r = RecipesData.get(id); const lv = P.s.recipeLv[id] || 0; ok = P.spend(Math.round(r.shopCost * 2.5 * (lv + 1) / 50) * 50); if (ok) { P.s.recipeLv[id] = lv + 1; P.save(); } }
     if (k === 'dec') { const d = DECOR.find(x => x.id === id); ok = P.spend(d.gems, 'gems'); if (ok) { P.s.decor[id] = true; P.save(); } }
     if (k === 'pack') { const p = PACKS.find(x => x.id === id); if (p.coins) { ok = P.spend(p.gems, 'gems'); if (ok) P.addCoins(p.coins); } else { ok = P.spend(p.cost); if (ok) { P.s.gems += p.gemsOut; P.save(); } } }
     Sfx.play(ok ? 'coin' : 'buzz'); toast(ok ? '¡Comprado!' : ((k === 'pack' && id[0] === 'p') || k === 'dec' ? 'Te faltan gemas' : 'Te faltan monedas'));
