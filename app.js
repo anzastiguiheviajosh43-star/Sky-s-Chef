@@ -2197,7 +2197,7 @@ window.UI = (function () {
   tienda.appendChild(el('div', { class: 'patch', id: 'tienda-coins', style: { left: '1262px', top: '28px', width: '116px', height: '62px', background: '#271a3e', fontSize: '30px' }, class: 'patch num', 'data-base': 30 }));
   tienda.appendChild(el('div', { class: 'patch', id: 'tienda-gems', style: { left: '1515px', top: '28px', width: '68px', height: '62px', background: '#271a3e', fontSize: '30px' }, class: 'patch num', 'data-base': 30 }));
   hot('tienda', 'home', () => go('menu'), { x: 1648, y: 18, w: 100, h: 92 });
-  const th = el('div', { class: 'tabs-h', style: { left: '300px', top: '150px' } }); tienda.appendChild(th);
+  const th = el('div', { class: 'tabs-h shop-tabs', style: { top: '150px' } }); tienda.appendChild(th);
   const SHOPT = { recetas: 'Recetas', ingredientes: 'Ingredientes', decoracion: 'Decoración', estilo: 'Estilo', cofres: 'Cofres', packs: 'Packs' };
   Object.keys(SHOPT).forEach(k => { const b = el('button', { class: 'tab', 'data-t': k }, SHOPT[k]); b.addEventListener('click', () => { Sfx.play('click'); shopTab = k; renderTienda(); }); th.appendChild(b); });
   const spanel = el('div', { class: 'px-dark', style: { position: 'absolute', left: '220px', top: '246px', right: '40px', bottom: '40px', borderRadius: '28px', padding: '28px' } }); tienda.appendChild(spanel);

@@ -431,3 +431,4 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 .cards.dense .card .desc{font-size:22px;min-height:0;margin-bottom:8px}
 .cards.dense .card .btn{height:78px;font-size:30px}
 .cards.dense .card .art{flex:1 1 auto;min-height:120px}.cards.dense .card h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:30px}
+.shop-tabs{left:0!important;right:0;justify-content:center;gap:12px}.shop-tabs .tab{padding:0 26px;font-size:38px}
