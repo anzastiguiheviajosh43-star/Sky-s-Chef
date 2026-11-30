@@ -1707,8 +1707,9 @@ window.UI = (function () {
      crece a lo ancho: el contenido queda centrado y la barra de cocina usa todo el ancho. */
   let M = 0;
   function fit() {
-    const W = Math.round(Math.min(2600, Math.max(1776, 1168 * innerWidth / innerHeight)));
-    const s = Math.min(innerWidth / W, innerHeight / 1168);
+    const vw = document.documentElement.clientWidth || innerWidth, vh = document.documentElement.clientHeight || innerHeight;
+    const W = Math.round(Math.min(2600, Math.max(1776, 1168 * vw / vh)));
+    const s = Math.min(vw / W, vh / 1168);
     M = (W - 1776) / 2;
     stage().style.width = W + 'px'; stage().style.setProperty('--m', M + 'px');
     stage().style.transform = `translate(-50%,-50%) scale(${s})`;
@@ -2433,7 +2434,15 @@ window.UI = (function () {
 window.addEventListener('DOMContentLoaded', () => {
   Sfx.set(Player.s.sound); Music.set(Player.s.sound);
   document.addEventListener("visibilitychange", () => document.hidden ? Music.pause() : Music.resume());
-  UI.fit(); addEventListener('resize', UI.fit);
+  UI.fit();
+  /* iPhone (app desde el ícono): al girar, a veces el tamaño nuevo llega tarde o sin aviso.
+     Se vuelve a medir en varios momentos para que el juego siempre llene la pantalla. */
+  const refit = () => { UI.fit(); [80, 250, 600, 1200].forEach(t => setTimeout(UI.fit, t)); };
+  addEventListener('resize', refit); addEventListener('orientationchange', refit); addEventListener('pageshow', refit);
+  if (window.visualViewport) visualViewport.addEventListener('resize', refit);
+  if (window.ResizeObserver) new ResizeObserver(() => UI.fit()).observe(document.documentElement);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refit(); });
+  setInterval(() => { const W = document.getElementById('stage').getBoundingClientRect(); if (Math.abs(W.width - innerWidth) > 4 && Math.abs(W.height - innerHeight) > 4) UI.fit(); }, 1000);
   document.getElementById('set-sound').textContent = 'Sonido: ' + (Player.s.sound ? 'Sí' : 'No');
   UI.go('menu');
   if (document.fonts) document.fonts.ready.then(() => UI.fitAll());
