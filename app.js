@@ -1744,9 +1744,19 @@ window.UI = (function () {
     h.addEventListener('click', (e) => { Sfx.play('click'); fn(e); });
     screens[scr].el.appendChild(h); return h;
   }
+  /* fondos extendidos a lo ancho (cel acostado): nombre_w.png cubre 2600×1168 con el diseño de 1776 al centro */
+  const WIDE = new Set(['bg_menu', 'bg_map', 'lobby', 'bg_results', 'panel_tokio', 'panel_cdmx', 'panel_ny', 'panel_londres', 'cab_A', 'cab_B', 'cab_C', 'cab_D', 'cab_ny', 'cab_londres', 'cab_cdmx']);
+  const wide = (n) => WIDE.has(n) ? n + '_w' : null;
+  function setBg(sec, name) {
+    const w = wide(name), f = sec.querySelector('.bgfill'), g = sec.querySelector('.bgwide'), b = sec.querySelector('.bg');
+    if (f) f.src = A(w || name);
+    if (g) { g.style.display = w ? '' : 'none'; if (w) g.src = A(w); }
+    if (b) { b.style.display = w ? 'none' : ''; b.src = A(name); }
+    $('#backdrop').src = A(w || name);
+  }
   function register(name, bg, show) {
     const sec = el('section', { class: 'screen', id: 'scr-' + name });
-    if (bg) { sec.appendChild(el('img', { class: 'bgfill', src: A(bg), alt: '' })); sec.appendChild(el('img', { class: 'bg', src: A(bg), alt: '' })); }
+    if (bg) { sec.appendChild(el('img', { class: 'bgfill', alt: '' })); sec.appendChild(el('img', { class: 'bgwide', alt: '' })); sec.appendChild(el('img', { class: 'bg', alt: '' })); setBg(sec, bg); }
     stage().appendChild(sec);
     screens[name] = { el: sec, show, bg };
     return sec;
@@ -1755,7 +1765,7 @@ window.UI = (function () {
     if (current && current !== name) prev = current;
     Object.values(screens).forEach(s => s.el.classList.remove('on'));
     const s = screens[name]; s.el.classList.add('on'); current = name;
-    if (s.bg) { $('#backdrop').src = A(s.bg); const f = s.el.querySelector('.bgfill'); if (f) f.src = A(s.bg); }
+    if (s.bg) setBg(s.el, s.bg);
     s.show && s.show(arg);
     requestAnimationFrame(() => fitAll(s.el));
   }
@@ -1776,7 +1786,7 @@ window.UI = (function () {
     let h = ''; for (let i = 0; i < max; i++) h += `<img src="${A(i < n ? 'ic_star' : 'ic_star_off')}" style="width:${size}px;height:${size}px" alt="">`;
     return h;
   }
-  return { fitAll, $, el, pos, patch, hot, register, go, toast, floater, modal, fit, xpBar, stars, A, get current() { return current; }, get prev() { return prev; }, screens };
+  return { setBg, wide, fitAll, $, el, pos, patch, hot, register, go, toast, floater, modal, fit, xpBar, stars, A, get current() { return current; }, get prev() { return prev; }, screens };
 })();
 
 /* ==== js/ui/results.js ==== */
@@ -1784,7 +1794,7 @@ window.UI = (function () {
 (function () {
   const m = document.getElementById('m-results'), { A } = UI;
   m.innerHTML = `
-    <img src="${A('bg_results')}" alt="" style="position:absolute;inset:0;width:1776px;height:1168px">
+    <img src="${A('bg_results_w')}" alt="" style="position:absolute;top:0;left:-412px;width:2600px;height:1168px;image-rendering:pixelated">
     <img id="res-att" src="${A('att_cheer')}" alt="" style="position:absolute;left:60px;bottom:-10px;height:760px;width:auto">
     <div class="rtitle" id="res-title">¡Nivel Completado!</div>
     <div class="rstars" id="res-stars"></div>
@@ -1893,10 +1903,10 @@ window.UI = (function () {
   /* ===================== PANELES POR CIUDAD (Recetas, Recompensas, Logros) ===================== */
   /* geometría del pergamino en cada fondo: ribbon = centro del listón, box = área crema útil */
   const PANEL = {
-    tokio:   { rib: [888, 186, 520], box: [500, 282, 776, 620] },
-    cdmx:    { rib: [884, 262, 360], box: [452, 384, 874, 500] },
-    ny:      { rib: [888, 254, 400], box: [456, 330, 866, 572] },
-    londres: { rib: [890, 240, 460], box: [442, 334, 876, 572] }
+    tokio: { rib: [890, 186, 547], box: [464, 284, 848, 618] },
+    cdmx: { rib: [888, 268, 400], box: [400, 364, 976, 518] },
+    ny: { rib: [886, 258, 432], box: [400, 322, 976, 580] },
+    londres: { rib: [896, 238, 473], box: [416, 304, 944, 598] }
   };
   const DW = 860, DH = 560; // tamaño de diseño del contenido, se escala al pergamino
   function panelScreen(name, title) {
@@ -1908,7 +1918,7 @@ window.UI = (function () {
       layout() {
         const c = CITIES.find(x => x.id === P.s.lastCity) ? P.s.lastCity : 'tokio'; api.city = c;
         const g = PANEL[c]; screens[name].bg = 'panel_' + c;
-        sec.querySelector('.bg').src = A('panel_' + c); $('#backdrop').src = A('panel_' + c);
+        UI.setBg(sec, 'panel_' + c);
         Object.assign(rib.style, { left: (g.rib[0] - g.rib[2] / 2) + 'px', top: (g.rib[1] - 40) + 'px', width: g.rib[2] + 'px', fontSize: Math.min(58, Math.floor(g.rib[2] * 1.45 / title.length)) + 'px' });
         const s = Math.min(g.box[2] / DW, g.box[3] / DH);
         Object.assign(body.style, { left: (g.box[0] + (g.box[2] - DW * s) / 2) + 'px', top: (g.box[1] + (g.box[3] - DH * s) / 2) + 'px', transform: `scale(${s})` });
@@ -2359,7 +2369,7 @@ window.UI = (function () {
     const now = performance.now(); if (!force && now - lastR < 90) return; lastR = now;
     const s = Kitchen.state, L = Kitchen.level; if (!s) return;
     const sc = Orders.scene(s.aisle);
-    if (sc !== scene) { scene = sc; bg.src = A(sc); bg.style.top = '-200px'; $('#backdrop').src = A(sc); scr.querySelector('.bgfill').src = A(sc); }
+    if (sc !== scene) { scene = sc; bg.style.top = '-200px'; UI.setBg(scr, sc); }
     const t = Math.max(0, Math.ceil(s.time));
     $('#kitchen-timer').textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
     $('#kitchen-timer').style.color = t <= 15 ? '#ff6a4a' : '#ffe8a8';

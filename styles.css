@@ -342,3 +342,5 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 #ings .ing img{width:78px;height:78px}
 #ings.compact .ing{font-size:22px}
 #ings.compact .ing img{width:60px;height:60px}
+
+.bgwide{position:absolute;top:0;left:-412px;width:2600px;height:1168px;image-rendering:pixelated}
