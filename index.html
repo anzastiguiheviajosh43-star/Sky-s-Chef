@@ -44,10 +44,27 @@
 
   <!-- Cómo se prepara cada platillo -->
   <div class="modal" id="m-howto">
-    <div class="px-panel" style="width:1560px;padding:84px 50px 40px">
-      <div class="mtitle">¿Cómo se prepara?</div>
-      <div class="ht-cards" id="ht-cards"></div>
-      <div style="text-align:center;margin-top:26px"><button class="btn btn-gold" id="ht-go" style="height:116px;padding:0 90px;font-size:58px">¡A cocinar! ▶</button></div>
+    <div class="px-panel" style="width:1600px;padding:84px 44px 36px">
+      <div class="mtitle">Recetario del vuelo</div>
+      <div class="gl-wrap">
+        <div class="gl-list" id="gl-list"></div>
+        <div class="gl-card" id="gl-card"></div>
+      </div>
+      <div style="text-align:center;margin-top:24px"><button class="btn btn-gold" id="ht-go" style="height:110px;padding:0 90px;font-size:56px">¡A cocinar! ▶</button></div>
+    </div>
+  </div>
+
+  <!-- Bienvenida: cómo se juega (sale la primera vez) -->
+  <div class="modal" id="m-intro">
+    <div class="px-panel" style="width:1600px;padding:84px 50px 40px">
+      <div class="mtitle">¡Listos para despegar!</div>
+      <div class="in-grid">
+        <div class="in-card"><div class="in-ic">👆</div><h3>Modo automático</h3><p><b>Toca</b> el plato listo y se lo damos al primer pasajero que lo pidió.</p></div>
+        <div class="in-card"><div class="in-ic">✋</div><h3>Modo manual</h3><p><b>Arrastra</b> el plato hasta el pasajero que tú elijas. Los que lo pidieron brillan en verde.</p></div>
+        <div class="in-card"><div class="in-ic"><img src="" data-ic="ic_book" alt=""></div><h3>Recetario</h3><p>Toca el botón <b>Recetas</b> de la barra para ver qué lleva cada platillo. Cuando llegue uno <b>nuevo</b>, se abre solo.</p></div>
+        <div class="in-card"><div class="in-ic"><img src="" data-ic="ic_gear" alt=""></div><h3>Instrucciones</h3><p>En <b>Ajustes → Cómo jugar</b> puedes repasar todo cuando quieras.</p></div>
+      </div>
+      <div style="text-align:center;margin-top:28px"><button class="btn btn-gold" id="in-go" style="height:110px;padding:0 90px;font-size:56px">¡Entendido! ▶</button></div>
     </div>
   </div>
 
@@ -69,6 +86,7 @@
       <button class="btn btn-red xclose" onclick="Sfx.play('click');UI.modal('m-settings',false)" aria-label="Cerrar">✕</button>
       <button class="btn btn-gold" id="set-sound" style="height:120px;font-size:56px" onclick="Settings.sound()">Sonido: Sí</button>
       <button class="btn btn-cream" style="height:120px;font-size:56px" onclick="Sfx.play('click');UI.modal('m-settings',false);UI.modal('m-help')">Cómo jugar</button>
+      <button class="btn btn-cream" style="height:120px;font-size:56px" onclick="Sfx.play('click');UI.modal('m-settings',false);UI.modal('m-intro')">Modos de juego</button>
       <button class="btn btn-indigo" id="set-reset" style="height:120px;font-size:50px" onclick="Settings.reset(this)">Reiniciar progreso</button>
     </div>
   </div>
@@ -83,7 +101,8 @@
         <li>Toca un <b>ingrediente crudo</b> (naranja) para mandarlo a su estación: olla, plancha o freidora.</li>
         <li>Cuando la estación brille en verde, tócala para pasar lo cocinado a un plato. ¡No lo dejes quemar!</li>
         <li>Toca ingredientes en crema (huevo, pan, nori…) para completar el plato.</li>
-        <li>Con el plato listo, toca la burbuja del pasajero o el plato para entregarlo.</li>
+        <li><b>Modo automático:</b> toca el plato listo y se entrega al primero que lo pidió. <b>Modo manual:</b> arrástralo hasta el pasajero que quieras.</li>
+        <li>El botón <b>Recetas</b> de la barra abre el recetario: toca cada platillo para ver qué lleva y en qué estación se cocina.</li>
         <li>En vuelos grandes hay de 1 a 4 pasillos: cambia con los botones 1–4. El número rojo avisa quién espera.</li>
       </ol>
     </div>

@@ -1423,7 +1423,8 @@ window.Kitchen = (function () {
     st = {
       time: level.time + 10 * up('avion'), total: level.time + 10 * up('avion'),
       served: 0, lost: 0, coins: 0, score: 0, aisle: 0, sel: -1, paused: false, over: false,
-      stations: Object.keys(STATIONS).filter(k => needed.has(k)).map(k => ({ id: k, item: null, status: 'idle', p: 0, t: 0 })),
+      /* más dificultad = más hornillas por estación (1 pasillo: 1 · 2 pasillos: 2 · 3+: 3) */
+      stations: Object.keys(STATIONS).filter(k => needed.has(k)).flatMap(k => Array.from({ length: Math.min(3, Math.max(1, level.aisles)) }, (_, n) => ({ id: k + n, type: k, item: null, status: 'idle', p: 0, t: 0 }))),
       plates: Array.from({ length: level.plates || 3 + up('carrito') }, () => ({ parts: [], dish: null })),
       ings
     };
@@ -1439,8 +1440,8 @@ window.Kitchen = (function () {
   function update(dt) {
     st.time -= dt;
     for (const s of st.stations) {
-      if (s.status === 'cook') { s.p += dt / cookTime(s.id); if (s.p >= 1) { s.p = 1; s.status = 'ready'; s.t = 0; Sfx.play('ready'); } }
-      else if (s.status === 'ready') { s.t += dt; if (s.t > 7 + 1.5 * up('reflejos')) { s.status = 'burnt'; s.item = 'quemado'; emit('event', { msg: '¡Se quemó en la ' + STATIONS[s.id].name.toLowerCase() + '!' }); Sfx.play('buzz'); } }
+      if (s.status === 'cook') { s.p += dt / cookTime(s.type); if (s.p >= 1) { s.p = 1; s.status = 'ready'; s.t = 0; Sfx.play('ready'); } }
+      else if (s.status === 'ready') { s.t += dt; if (s.t > 7 + 1.5 * up('reflejos')) { s.status = 'burnt'; s.item = 'quemado'; emit('event', { msg: '¡Se quemó en la ' + STATIONS[s.type].name.toLowerCase() + '!' }); Sfx.play('buzz'); } }
     }
     const lost = Orders.tick(dt, cfg());
     if (lost) { st.lost += lost; Sfx.play('angry'); emit('event', { msg: lost > 1 ? 'Pasajeros molestos' : 'Un pasajero se molestó' }); }
@@ -1469,8 +1470,8 @@ window.Kitchen = (function () {
     ingredient(id) {
       const ing = INGREDIENTS[id];
       if (ing.cook) {
-        const s = st.stations.find(x => x.id === ing.cook);
-        if (s.status !== 'idle') { Sfx.play('buzz'); return emit('event', { msg: 'La ' + STATIONS[s.id].name.toLowerCase() + ' está ocupada' }); }
+        const s = st.stations.find(x => x.type === ing.cook && x.status === 'idle');
+        if (!s) { Sfx.play('buzz'); const n = STATIONS[ing.cook].name.toLowerCase(), many = st.stations.filter(x => x.type === ing.cook).length > 1; return emit('event', { msg: many ? 'Todas las hornillas de ' + n + ' están ocupadas' : 'La ' + n + ' está ocupada' }); }
         Object.assign(s, { item: id, status: 'cook', p: 0, t: 0 }); Sfx.play('add');
       } else {
         const i = plateFor(id);
@@ -1480,7 +1481,8 @@ window.Kitchen = (function () {
       sync(); emit('tick', st);
     },
     station(sid) {
-      const s = st.stations.find(x => x.id === sid);
+      const s = st.stations.find(x => x.id === sid) || st.stations.find(x => x.type === sid && x.status === 'ready') || st.stations.find(x => x.type === sid && x.status === 'burnt');
+      if (!s) return;
       if (s.status === 'burnt') { Object.assign(s, { item: null, status: 'idle', p: 0 }); Sfx.play('click'); }
       else if (s.status === 'ready') {
         const part = INGREDIENTS[s.item].becomes, i = plateFor(part);
@@ -1805,9 +1807,10 @@ window.UI = (function () {
       <div style="border:0"><span>Gemas</span><b><img src="${A('ic_gem')}" style="width:52px;height:52px" alt=""><span id="res-gems">0</span></b></div>
     </div>
     <div class="rbtns">
-      <button class="btn btn-cream" onclick="Sfx.play('click');Results.retry()">Reintentar ↻</button>
-      <button class="btn btn-gold" onclick="Sfx.play('click');Results.cont()">Continuar ▶</button>
-      <button class="btn btn-green" id="res-next" onclick="Sfx.play('click');Results.next()">Siguiente vuelo ▶</button>
+      <button class="btn btn-cream" onclick="Sfx.play('click');Results.retry()">↻ Reintentar</button>
+      <button class="btn btn-indigo" onclick="Sfx.play('click');Results.menu()">⌂ Menú</button>
+      <button class="btn btn-gold" id="res-cont" onclick="Sfx.play('click');Results.cont()">Mapa ▶</button>
+      <button class="btn btn-green" id="res-next" onclick="Sfx.play('click');Results.next()">Siguiente ▶</button>
     </div>`;
 })();
 
@@ -2200,6 +2203,7 @@ window.UI = (function () {
     $('#res-score').textContent = fmt(r.score); $('#res-served').textContent = r.served + '/' + r.level.goal;
     $('#res-coins').textContent = fmt(r.coins); $('#res-gems').textContent = '+' + r.gems;
     $('#res-next').style.display = r.won && !r.level.daily && Levels.next(r.level) ? 'inline-flex' : 'none';
+    $('#res-cont').textContent = r.level.daily ? 'Reto ▶' : 'Mapa ▶';
     if (r.level.daily) $('#res-title').textContent = r.won ? '¡Reto superado!' : 'Reto: ¡casi!';
     setTimeout(() => { modal('m-results');
       if (r.dailyPrize) { floater('+' + r.dailyPrize.gems + ' gemas', 888, 500); toast('Premio del reto: +' + fmt(r.dailyPrize.coins) + ' monedas y +' + r.dailyPrize.gems + ' gemas', 2600); }
@@ -2208,6 +2212,7 @@ window.UI = (function () {
   });
   window.Results = {
     cont() { modal('m-results', false); if (lastEnd.level.daily) { go('menu'); setTimeout(openDaily, 50); return; } go('mapa'); setTimeout(() => openCity(lastEnd.level.city), 50); },
+    menu() { modal('m-results', false); go('menu'); },
     retry() { startLevel(lastEnd.level.daily ? Daily.level() : lastEnd.level); },
     next() { startLevel(Levels.next(lastEnd.level)); }
   };
@@ -2236,13 +2241,16 @@ window.UI = (function () {
   const bg = scr.querySelector('.bg');
   const att = el('img', { class: 'attendant', src: A('att_tray'), alt: 'Azafata' }); scr.appendChild(att);
   const people = el('div', { id: 'people' }); scr.appendChild(people);
-  scr.appendChild(el('img', { class: 'hudstrip', src: A('hud_game'), alt: '', style: { zIndex: 2 } }));
-  // HUD del mockup con datos vivos
-  patch('kitchen', 'timer', { from: 'gameA', size: 40, cls: 'num', color: '#ffe8a8' });
-  patch('kitchen', 'obj', { from: 'gameA', size: 40 });
-  patch('kitchen', 'coins', { from: 'gameA', size: 40, cls: 'num' });
-  patch('kitchen', 'gems', { from: 'gameA', size: 40, cls: 'num' });
-  hot('kitchen', 'pause', () => openPause(), LAYOUT.game.hot.pause);
+  /* barra superior limpia: pausa, tiempo, objetivo, monedas y gemas */
+  const khud = el('div', { class: 'chud khud' });
+  khud.innerHTML = `<button class="btn btn-cream sqbtn kpause" aria-label="Pausa"><span></span><span></span></button>
+    <div class="pill"><img src="${A('ic_clock')}" alt=""><span class="v" id="kitchen-timer">00:00</span></div>
+    <div class="pill"><img src="${A('ic_people')}" alt=""><span class="v" id="kitchen-obj">0/0</span></div>
+    <span style="flex:1"></span>
+    <div class="pill"><img src="${A('ic_coin')}" alt=""><span class="v" id="kitchen-coins">0</span></div>
+    <div class="pill"><img src="${A('ic_gem')}" alt=""><span class="v" id="kitchen-gems">0</span></div>`;
+  khud.querySelector('.kpause').addEventListener('click', () => { Sfx.play('click'); openPause(); });
+  scr.appendChild(khud);
   const galley = el('div', { id: 'galley' }); scr.appendChild(galley);
 
   /* ---------- Pausa: panel de tu mockup sobre la cocina ---------- */
@@ -2268,7 +2276,10 @@ window.UI = (function () {
     galley.innerHTML = `
       <button class="book-btn" data-act="book" aria-label="Cómo se prepara"><img src="${A('ic_book')}" alt="">Recetas</button>
       <div class="gbox" id="aisles" style="${L.aisles === 1 ? 'display:none' : ''}"><span class="glabel">PASILLOS</span>${aisleBtns}</div>
-      <div class="gbox" id="stations"><span class="glabel">ESTACIONES</span>${s.stations.map(x => `<button class="station" data-act="station" data-id="${x.id}"><img class="item" alt=""><img class="stimg" src="${A(STATIONS[x.id].icon)}" alt=""><span class="nm">${STATIONS[x.id].name}</span><span class="seg">${'<i></i>'.repeat(6)}</span></button>`).join('')}</div>
+      <div class="gbox" id="stations"><span class="glabel">ESTACIONES</span>${[...new Set(s.stations.map(x => x.type))].map(type => { const sl = s.stations.filter(x => x.type === type), S = STATIONS[type];
+        return sl.length === 1
+          ? `<button class="station" data-act="station" data-id="${sl[0].id}" data-sid="${sl[0].id}"><img class="item" alt=""><img class="stimg" src="${A(S.icon)}" alt=""><span class="nm">${S.name}</span><span class="seg">${'<i></i>'.repeat(6)}</span></button>`
+          : `<div class="station multi" data-act="station" data-id="${type}"><div class="hd"><img src="${A(S.icon)}" alt="">${S.name}</div><div class="slots">${sl.map(x => `<button class="slot" data-act="station" data-id="${x.id}" data-sid="${x.id}"><img class="item" data-ph="${A(S.icon)}" alt=""><span class="bar"><i></i></span></button>`).join('')}</div></div>`; }).join('')}</div>
       <div class="gbox" id="plates"><span class="glabel">PLATOS</span>${s.plates.map((p, i) => `<button class="plate" data-act="plate" data-i="${i}"><span class="stack"></span><span class="pl">Plato ${i + 1}</span></button>`).join('')}
         <button class="trash" data-act="trash"><img src="${A('st_basura')}" alt="">Tirar</button></div>
       <div class="gbox" id="ings"><span class="glabel">INGREDIENTES</span>${s.ings.map(id => `<button class="ing ${INGREDIENTS[id].cook ? 'cook' : ''}" data-act="ing" data-id="${id}"><img src="${A(INGREDIENTS[id].icon)}" alt="">${INGREDIENTS[id].name}</button>`).join('')}</div>`;
@@ -2342,21 +2353,44 @@ window.UI = (function () {
     const cooked = r.parts.map(raw).filter(Boolean).map(rw => INGREDIENTS[rw].name.toLowerCase() + ' en la ' + STATIONS[INGREDIENTS[rw].cook].name.toLowerCase());
     return (cooked.length ? 'Cocina ' + cooked.join(' y ') + ', tócala cuando brille verde' : 'No necesita estación') + (r.parts.length > cooked.length ? ' y agrega lo demás al plato.' : '.');
   }
+  /* Recetario: lista de platillos a la izquierda, receta del elegido a la derecha */
+  let glSel = null;
+  function glCard() {
+    const r = RecipesData.get(glSel), seen = Player.s.seenRec || {};
+    $('#gl-list').querySelectorAll('.gl-item').forEach(b => b.classList.toggle('on', b.dataset.r === glSel));
+    $('#gl-card').innerHTML = `${!seen[glSel] ? '<span class="ht-new">NUEVO</span>' : ''}
+      <div class="gl-name">${r.name}</div><div class="gl-tag">${r.tag || ''}</div>
+      <div class="gl-body"><img class="gl-dish" src="${A(r.dish)}" alt="${r.name}">
+        <div><div class="ht-flow gl-flow">${flow(r)}</div><div class="gl-tip">${tip(r)}</div>
+        <ol class="gl-steps">${(r.steps || []).map(x => `<li>${x}</li>`).join('')}</ol></div></div>`;
+  }
   function openHowTo(auto) {
     const s = Kitchen.state; if (!s || s.over) return;
     if (!s.paused) Kitchen.A.pause();
-    const seen = Player.s.seenRec || {};
-    $('#ht-cards').innerHTML = Kitchen.level.menu.map(id => { const r = RecipesData.get(id), nw = !seen[id];
-      return `<div class="ht-card ${nw ? 'new' : ''}">${nw ? '<span class="ht-new">NUEVO</span>' : ''}<img class="ht-dish" src="${A(r.dish)}" alt=""><div><div class="ht-name">${r.name}</div><div class="ht-flow">${flow(r)}</div><div class="ht-tip">${tip(r)}</div></div></div>`; }).join('');
+    const seen = Player.s.seenRec || {}, menu = Kitchen.level.menu;
+    glSel = menu.find(id => !seen[id]) || (menu.includes(glSel) ? glSel : menu[0]);
+    $('#gl-list').innerHTML = menu.map(id => { const r = RecipesData.get(id);
+      return `<button class="gl-item ${!seen[id] ? 'new' : ''}" data-r="${id}"><img src="${A(r.dish)}" alt="">${r.name}${!seen[id] ? '<i>NUEVO</i>' : ''}</button>`; }).join('');
+    glCard();
     $('#ht-go').textContent = auto ? '¡A cocinar! ▶' : 'Seguir ▶';
     modal('m-howto');
   }
+  $('#gl-list').addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (!b) return; Sfx.play('click'); glSel = b.dataset.r; glCard(); });
   $('#ht-go').addEventListener('click', () => {
     Sfx.play('click'); modal('m-howto', false);
     Player.s.seenRec = Player.s.seenRec || {}; Kitchen.level.menu.forEach(id => Player.s.seenRec[id] = true); Player.save();
     Kitchen.A.resume();
   });
+  /* bienvenida (una sola vez) y luego el recetario si hay platillos nuevos */
+  document.querySelectorAll('#m-intro [data-ic]').forEach(i => i.src = A(i.dataset.ic));
+  let introFromGame = false;
+  $('#in-go').addEventListener('click', () => {
+    Sfx.play('click'); modal('m-intro', false);
+    if (!Player.s.introSeen) { Player.s.introSeen = true; Player.save(); }
+    if (introFromGame) { introFromGame = false; Kitchen.A.resume(); maybeHowTo(); }
+  });
   function maybeHowTo() {
+    if (!Player.s.introSeen) { introFromGame = true; Kitchen.A.pause(); return setTimeout(() => modal('m-intro'), 350); }
     const seen = Player.s.seenRec || {};
     if (Kitchen.level.menu.some(id => !seen[id])) setTimeout(() => openHowTo(true), 350);
   }
@@ -2373,7 +2407,7 @@ window.UI = (function () {
     const t = Math.max(0, Math.ceil(s.time));
     $('#kitchen-timer').textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
     $('#kitchen-timer').style.color = t <= 15 ? '#ff6a4a' : '#ffe8a8';
-    $('#kitchen-obj').textContent = 'Objetivo: ' + s.served + '/' + L.goal;
+    $('#kitchen-obj').textContent = s.served + '/' + L.goal;
     $('#kitchen-coins').textContent = Player.fmt(Player.s.coins + s.coins);
     $('#kitchen-gems').textContent = Player.s.gems;
     UI.fitAll(scr);
@@ -2411,14 +2445,16 @@ window.UI = (function () {
       bd.classList.toggle('ready', ready); btn.classList.toggle('urgent', urgent && a !== s.aisle);
     });
     // estaciones
-    galley.querySelectorAll('.station').forEach((elx) => {
-      const x = s.stations.find(z => z.id === elx.dataset.id); if (!x) return;
+    galley.querySelectorAll('[data-sid]').forEach((elx) => {
+      const x = s.stations.find(z => z.id === elx.dataset.sid); if (!x) return;
       elx.classList.toggle('ready', x.status === 'ready'); elx.classList.toggle('burnt', x.status === 'burnt');
       const img = elx.querySelector('.item');
       const show = x.status === 'ready' ? INGREDIENTS[x.item].becomes : x.item;
-      img.style.display = show ? 'block' : 'none'; if (show) img.src = A(INGREDIENTS[show].icon);
-      const on = Math.round(x.p * 6);
-      elx.querySelectorAll('.seg i').forEach((i, k) => i.classList.toggle('on', k < on));
+      if (img.dataset.ph) { img.classList.toggle('empty', !show); img.src = show ? A(INGREDIENTS[show].icon) : img.dataset.ph; }
+      else { img.style.display = show ? 'block' : 'none'; if (show) img.src = A(INGREDIENTS[show].icon); }
+      const bar = elx.querySelector('.bar i');
+      if (bar) bar.style.width = Math.round(x.p * 100) + '%';
+      else { const on = Math.round(x.p * 6); elx.querySelectorAll('.seg i').forEach((i, k) => i.classList.toggle('on', k < on)); }
     });
     // platos
     galley.querySelectorAll('.plate').forEach((pe, i) => {

@@ -209,8 +209,8 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 .rstats{position:absolute;left:560px;width:760px;top:580px;display:flex;flex-direction:column;gap:18px;font-size:46px;color:#2a1e2e}
 .rstats div{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:6px dotted #d8b88a}
 .rstats b{font-family:'Press';font-weight:400;font-size:38px;display:flex;align-items:center;gap:12px}
-.rbtns{position:absolute;left:0;right:0;top:930px;display:flex;justify-content:center;gap:34px}
-.rbtns .btn{height:120px;padding:0 54px;font-size:52px}
+.rbtns{position:absolute;left:0;right:0;top:930px;display:flex;justify-content:center;gap:26px;padding-left:300px}
+.rbtns .btn{height:120px;padding:0 40px;font-size:46px}
 
 #ings.compact .ing{flex-direction:column;justify-content:center;gap:4px;font-size:24px;padding:4px}
 #ings.compact .ing img{width:62px;height:62px}
@@ -344,3 +344,53 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 #ings.compact .ing img{width:60px;height:60px}
 
 .bgwide{position:absolute;top:0;left:-412px;width:2600px;height:1168px;image-rendering:pixelated}
+
+/* ---- Recetario (glosario) ---- */
+.gl-wrap{display:grid;grid-template-columns:400px 1fr;gap:30px;height:700px}
+.gl-list{display:flex;flex-direction:column;gap:14px;overflow-y:auto;padding:6px}
+.gl-item{position:relative;flex:none;height:104px;display:flex;align-items:center;gap:14px;padding:0 16px;font-size:36px;font-weight:700;text-align:left;line-height:1;color:#fff3dc;border:7px solid var(--ink);border-radius:22px;background:linear-gradient(#4a3a78 0 55%,#3a2c5e 55%);box-shadow:inset 0 6px 0 #6a56a0,0 7px 0 var(--ink2)}
+.gl-item img{width:78px;height:78px;object-fit:contain;image-rendering:pixelated;flex:none}
+.gl-item.on{color:#3a1a10;background:linear-gradient(#ffc84a 0 55%,#f0a030 55%);box-shadow:inset 0 6px 0 #ffe08a,0 7px 0 var(--ink)}
+.gl-item i{position:absolute;right:-8px;top:-14px;font-style:normal;font-size:20px;padding:2px 10px;background:var(--red);color:#fff;border:4px solid var(--ink);border-radius:10px}
+.gl-card{position:relative;background:linear-gradient(#fbefd6,#f3dfba);border:7px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:26px 34px;overflow-y:auto}
+.gl-card .ht-new{right:20px;top:20px;font-size:28px}
+.gl-name{font-size:72px;font-weight:700;line-height:1}
+.gl-tag{display:inline-block;margin:10px 0 18px;padding:4px 16px;background:#f6dba6;border:4px solid #c9a06a;border-radius:12px;font-family:'DotGothic';font-size:30px}
+.gl-body{display:grid;grid-template-columns:300px 1fr;gap:34px;align-items:start}
+.gl-dish{width:300px;height:300px;object-fit:contain;background:#ead0a0;border:6px solid #c9a06a;border-radius:24px;padding:16px;image-rendering:pixelated;box-sizing:border-box}
+.gl-flow{font-size:34px;gap:10px}.gl-flow img{width:84px;height:84px}.gl-flow .st{width:74px;height:74px}
+.gl-tip{font-family:'DotGothic';font-size:32px;line-height:1.3;margin:18px 0 10px}
+.gl-steps{margin:0;padding-left:44px;font-family:'DotGothic';font-size:30px;line-height:1.35}
+/* ---- Bienvenida ---- */
+.in-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.in-card{background:linear-gradient(#fbefd6,#f3dfba);border:7px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:24px 22px;text-align:center}
+.in-ic{height:120px;display:grid;place-items:center;font-size:96px}.in-ic img{width:110px;height:110px;image-rendering:pixelated}
+.in-card h3{margin:10px 0;font-size:44px}
+.in-card p{margin:0;font-family:'DotGothic';font-size:30px;line-height:1.3}
+
+/* ---- barra superior del vuelo ---- */
+.khud{z-index:12;left:20px;right:20px;top:16px;gap:16px}
+.khud .pill{height:80px}.khud .pill .v{font-size:34px;min-width:110px;text-align:center}
+.kpause{display:flex;gap:14px;width:92px;height:92px;border-radius:24px}
+.kpause span{width:16px;height:44px;background:var(--ink);border-radius:4px}
+/* ---- estaciones con varias hornillas ---- */
+.station.multi{justify-content:flex-start;gap:8px;padding:8px 8px 10px;cursor:default}
+.station.multi .hd{display:flex;align-items:center;gap:6px;font-size:26px;text-shadow:0 4px 0 var(--ink)}
+.station.multi .hd img{width:58px;height:44px;object-fit:contain}
+.slots{flex:1;width:100%;display:flex;flex-direction:column;gap:8px}
+.slot{flex:1;min-height:0;display:flex;align-items:center;gap:8px;padding:0 8px;background:#4a4e5e;border:5px solid var(--ink);border-radius:14px;box-shadow:inset 0 4px 0 #6a6e80}
+.slot .item{width:54px;height:54px;flex:none;object-fit:contain;image-rendering:pixelated}
+.slot .item.empty{opacity:.3;filter:grayscale(1)}
+.slot .bar{flex:1;height:18px;background:#2a2a3a;border:3px solid var(--ink);border-radius:4px;overflow:hidden}
+.slot .bar i{display:block;height:100%;width:0;background:var(--orange)}
+.slot.ready{background:#3f7a32;box-shadow:inset 0 4px 0 #7ad04a;animation:pulse .5s steps(2) infinite}
+.slot.ready .bar i{background:#9af06a}
+.slot.burnt{background:#2a1a1a}.slot.burnt .bar i{background:#140e10}
+.slot:active{transform:translateY(4px)}
+.station.multi{flex:0 1 220px;min-width:170px}
+.station.multi .hd{width:100%;justify-content:center;font-size:24px;white-space:nowrap;overflow:hidden}
+.station.multi .hd img{width:48px;height:38px;flex:none}
+.slot .item{width:60px;height:60px}
+.slot .item{position:static;display:block}
+.station.multi{min-width:150px}
+#stations{min-width:min-content}
