@@ -418,3 +418,16 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 .narrow #ings{flex:1 1 0}
 .narrow #ings .ing{font-size:19px;white-space:normal;line-height:1;text-align:center;overflow:hidden}
 .narrow .plate .stack img[style]{width:78px!important}.narrow .slot{gap:4px;padding:0 5px}.narrow .slot .item{width:50px;height:50px}
+
+/* ---- decoraciones en la cabina ---- */
+.deco{position:absolute;inset:0;pointer-events:none}
+.deco img{position:absolute;height:auto;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(26,18,48,.35))}
+.attendant.bump{animation:popin .3s steps(3)}
+.card.equip{box-shadow:0 0 0 8px var(--gold),0 10px 0 var(--ink)}
+
+.cards.dense .card{padding:14px 14px 18px}
+.cards.dense .card h3{font-size:34px}
+.cards.dense .card .art{margin:8px 0}
+.cards.dense .card .desc{font-size:22px;min-height:0;margin-bottom:8px}
+.cards.dense .card .btn{height:78px;font-size:30px}
+.cards.dense .card .art{flex:1 1 auto;min-height:120px}.cards.dense .card h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:30px}

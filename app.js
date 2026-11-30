@@ -1250,6 +1250,41 @@ window.Daily = (function () {
   };
 })();
 
+/* ==== js/data/shop.js ==== */
+/* Artículos que se compran con gemas. Las decoraciones se quedan puestas; uniformes y carritos se eligen uno a la vez. */
+window.SHOP = {
+  decor: [
+    { id: 'cortinas', name: 'Cortinas Sakura', img: 'decor_cortinas', gems: 30, desc: 'Pasajeros +8% más pacientes', b: { pat: 0.08 } },
+    { id: 'linternas', name: 'Linternas', img: 'decor_linternas', gems: 40, desc: 'Propinas +25%', b: { tip: 0.25 } },
+    { id: 'vajilla', name: 'Vajilla Laca Roja', img: 'decor_vajilla', gems: 45, desc: 'Cada platillo paga +15%', b: { price: 0.15 } },
+    { id: 'uniforme', name: 'Uniforme 1964', img: 'decor_uniforme', gems: 60, desc: 'Experiencia +30%', b: { xp: 0.3 } },
+    { id: 'dc_faroles', name: 'Guirnalda de faroles', img: 'dc_faroles', gems: 70, desc: 'Cuelga en el techo · Propinas +10%', b: { tip: 0.1 }, show: true },
+    { id: 'dc_ventana', name: 'Cortina de ventanilla', img: 'dc_ventana', gems: 80, desc: 'Adorna la puerta · Paciencia +6%', b: { pat: 0.06 }, show: true },
+    { id: 'dc_bonsai', name: 'Bonsái de cabina', img: 'dc_bonsai', gems: 90, desc: 'Al fondo del pasillo · Experiencia +15%', b: { xp: 0.15 }, show: true },
+    { id: 'dc_campana', name: 'Campanita de viento', img: 'dc_campana', gems: 100, desc: 'Cuelga del techo · Platillos +10%', b: { price: 0.1 }, show: true }
+  ],
+  style: [
+    { id: 'uni_kimono', slot: 'uni', name: 'Uniforme kimono', img: 'uni_kimono', gems: 120, desc: 'Propinas +15%', b: { tip: 0.15 } },
+    { id: 'uni_blanco', slot: 'uni', name: 'Uniforme jet blanco', img: 'uni_blanco', gems: 100, desc: 'Paciencia +8%', b: { pat: 0.08 } },
+    { id: 'uni_capitan', slot: 'uni', name: 'Uniforme de capitana', img: 'uni_capitan', gems: 150, desc: 'Cocinas 10% más rápido', b: { cook: 0.1 } },
+    { id: 'uni_sakura', slot: 'uni', name: 'Uniforme sakura', img: 'uni_sakura', gems: 130, desc: 'Experiencia +20%', b: { xp: 0.2 } },
+    { id: 'cart_plata', slot: 'cart', name: 'Carrito plateado', img: 'cart_plata', gems: 80, desc: '+1 plato', b: { plate: 1 } },
+    { id: 'cart_yatai', slot: 'cart', name: 'Carrito yatai', img: 'cart_yatai', gems: 140, desc: '+1 plato · Propinas +10%', b: { plate: 1, tip: 0.1 } },
+    { id: 'cart_dorado', slot: 'cart', name: 'Carrito dorado', img: 'cart_dorado', gems: 200, desc: '+1 plato · Platillos +10%', b: { plate: 1, price: 0.1 } },
+    { id: 'pet_salchi', name: 'Salchi, copiloto', img: 'pet_salchi', gems: 220, desc: 'Viaja contigo · Propinas +10% y paciencia +5%', b: { tip: 0.1, pat: 0.05 } }
+  ],
+  owned(id) { return !!(Player.s.decor || {})[id]; },
+  equipped(slot) { return (Player.s.equip || {})[slot] || null; },
+  /* suma de bonos activos: decoraciones compradas + mascota + uniforme y carrito puestos */
+  bonus(k) {
+    let t = 0;
+    this.decor.forEach(d => { if (this.owned(d.id)) t += d.b[k] || 0; });
+    this.style.forEach(d => { if (this.owned(d.id) && (!d.slot || this.equipped(d.slot) === d.id)) t += d.b[k] || 0; });
+    return t;
+  },
+  uniform() { return this.equipped('uni'); }
+};
+
 /* ==== js/player.js ==== */
 /* PlayerData: monedas, gemas, nivel, mejoras, progreso y recompensas. Se guarda solo. */
 window.Player = (function () {
@@ -1402,13 +1437,15 @@ window.Kitchen = (function () {
   let L = null, st = null, raf = 0, last = 0;
   const listeners = { tick: [], event: [], end: [], revive: [] };
   const REVIVE = 5;
+  /* decoraciones compradas con gemas: dan bonos */
+  const dec = (id) => !!(Player.s.decor || {})[id];
   const emit = (k, d) => listeners[k].forEach(f => f(d));
   const up = (id) => Player.upgLevel(id);
 
   function cfg() {
     return {
       aisles: L.aisles, menu: L.menu, spawnEvery: L.spawnEvery,
-      patience: L.patience * (1 + 0.07 * (up('asientos') - 1 + up('cafetera')))
+      patience: L.patience * (1 + 0.07 * (up('asientos') - 1 + up('cafetera')) + SHOP.bonus('pat'))
     };
   }
   function cookTime(sid) {
@@ -1426,7 +1463,7 @@ window.Kitchen = (function () {
       served: 0, lost: 0, coins: 0, score: 0, aisle: 0, sel: -1, paused: false, over: false,
       /* más dificultad = más hornillas por estación (1 pasillo: 1 · 2 pasillos: 2 · 3+: 3) */
       stations: Object.keys(STATIONS).filter(k => needed.has(k)).flatMap(k => Array.from({ length: Math.min(3, Math.max(1, level.aisles)) }, (_, n) => ({ id: k + n, type: k, item: null, status: 'idle', p: 0, t: 0 }))),
-      plates: Array.from({ length: level.plates || 3 + up('carrito') }, () => ({ parts: [], dish: null })),
+      plates: Array.from({ length: level.plates || 3 + up('carrito') + SHOP.bonus('plate') }, () => ({ parts: [], dish: null })),
       ings
     };
     Orders.create(level); Music.unduck();
@@ -1441,7 +1478,7 @@ window.Kitchen = (function () {
   function update(dt) {
     st.time -= dt;
     for (const s of st.stations) {
-      if (s.status === 'cook') { s.p += dt / cookTime(s.type); if (s.p >= 1) { s.p = 1; s.status = 'ready'; s.t = 0; Sfx.play('ready'); } }
+      if (s.status === 'cook') { s.p += dt / (cookTime(s.type) * (1 - SHOP.bonus('cook'))); if (s.p >= 1) { s.p = 1; s.status = 'ready'; s.t = 0; Sfx.play('ready'); } }
       else if (s.status === 'ready') { s.t += dt; if (s.t > 7 + 1.5 * up('reflejos')) { s.status = 'burnt'; s.item = 'quemado'; emit('event', { msg: '¡Se quemó en la ' + STATIONS[s.type].name.toLowerCase() + '!' }); Sfx.play('buzz'); } }
     }
     const lost = Orders.tick(dt, cfg());
@@ -1536,8 +1573,8 @@ window.Kitchen = (function () {
   function serve(o, i) {
     const r = RecipesData.get(o.recipe);
     const bonus = { ramen: up('fideos'), sushi: up('pescado'), burger: up('res') }[r.id] || 0;
-    const tip = Math.round(o.pat / 100 * 40 * (1 + 0.1 * up('sonrisa')));
-    const gain = r.price + tip + bonus * 10;
+    const tip = Math.round(o.pat / 100 * 40 * (1 + 0.1 * up('sonrisa') + SHOP.bonus('tip')));
+    const gain = Math.round(r.price * (1 + SHOP.bonus('price'))) + tip + bonus * 10;
     st.plates[i] = { parts: [], dish: null }; if (st.sel === i) st.sel = -1;
     Orders.deliver(o); st.served++; st.coins += gain; st.score += gain * 6 + Math.round(o.pat) * 3;
     Player.s.stats.served++;
@@ -1556,7 +1593,7 @@ window.Kitchen = (function () {
     if (L.daily) dailyPrize = Daily.record({ won, score: st.score });
     else { if (won) Player.setStars(L, stars); Player.setBest(L, st.score); }
     Player.addCoins(st.coins); Player.addGems(gems);
-    const levelUp = Player.addXP(won ? 30 + stars * 10 : 10);
+    const levelUp = Player.addXP(Math.round((won ? 30 + stars * 10 : 10) * (1 + SHOP.bonus('xp'))));
     Sfx.play(won ? 'win' : 'lose');
     Music.duck(0.12, 2500);
     emit('end', { won, stars, gems, dailyPrize, coins: st.coins, score: st.score, served: st.served, lost: st.lost, level: L, levelUp });
@@ -1849,9 +1886,9 @@ window.UI = (function () {
       q('coins').textContent = fmt(P.s.coins); q('gems').textContent = P.s.gems;
     };
   }
-  const menu = register('menu', 'bg_menu', () => { menuHud(); $('#menu-alert').style.display = P.dailyAvailable() ? 'grid' : 'none'; const b = Daily.best(); $('#menu-daily-sub').textContent = b.won ? '✓ Completado · ' + fmt(b.best) : 'Premio: ' + Daily.REWARD.gems + ' gemas'; dailyBtn.classList.toggle('done', b.won); });
+  const menu = register('menu', 'bg_menu', () => { menuHud(); $('#menu-alert').style.display = P.dailyAvailable() ? 'grid' : 'none'; $('#menu-att').src = A(SHOP.uniform() || 'attendant'); const b = Daily.best(); $('#menu-daily-sub').textContent = b.won ? '✓ Completado · ' + fmt(b.best) : 'Premio: ' + Daily.REWARD.gems + ' gemas'; dailyBtn.classList.toggle('done', b.won); });
   const menuHud = chud('menu', {});
-  menu.appendChild(el('img', { src: A('attendant'), alt: 'Azafata chef', style: { position: 'absolute', left: '70px', top: '300px', height: '860px', width: 'auto', zIndex: 2 } }));
+  menu.appendChild(el('img', { id: 'menu-att', src: A('attendant'), alt: 'Azafata chef', style: { position: 'absolute', left: '70px', top: '300px', height: '860px', width: 'auto', zIndex: 2 } }));
   menu.appendChild(el('img', { src: A('logo'), alt: "Sky's Chef", style: { position: 'absolute', left: '640px', top: '110px', width: '540px', height: '540px', zIndex: 2, filter: 'drop-shadow(0 14px 0 rgba(26,18,48,.7))' } }));
   const jugar = el('button', { class: 'btn btn-cream', style: { position: 'absolute', left: '600px', top: '670px', width: '620px', height: '170px', fontSize: '110px', color: '#c8382c', borderRadius: '40px', zIndex: 3 } }, 'JUGAR ▶');
   jugar.onclick = () => { Sfx.play('click'); go('mapa'); }; menu.appendChild(jugar);
@@ -2161,16 +2198,11 @@ window.UI = (function () {
   tienda.appendChild(el('div', { class: 'patch', id: 'tienda-gems', style: { left: '1515px', top: '28px', width: '68px', height: '62px', background: '#271a3e', fontSize: '30px' }, class: 'patch num', 'data-base': 30 }));
   hot('tienda', 'home', () => go('menu'), { x: 1648, y: 18, w: 100, h: 92 });
   const th = el('div', { class: 'tabs-h', style: { left: '300px', top: '150px' } }); tienda.appendChild(th);
-  const SHOPT = { recetas: 'Recetas', ingredientes: 'Ingredientes', decoracion: 'Decoración', cofres: 'Cofres', packs: 'Packs' };
+  const SHOPT = { recetas: 'Recetas', ingredientes: 'Ingredientes', decoracion: 'Decoración', estilo: 'Estilo', cofres: 'Cofres', packs: 'Packs' };
   Object.keys(SHOPT).forEach(k => { const b = el('button', { class: 'tab', 'data-t': k }, SHOPT[k]); b.addEventListener('click', () => { Sfx.play('click'); shopTab = k; renderTienda(); }); th.appendChild(b); });
   const spanel = el('div', { class: 'px-dark', style: { position: 'absolute', left: '220px', top: '246px', right: '40px', bottom: '40px', borderRadius: '28px', padding: '28px' } }); tienda.appendChild(spanel);
   const scards = el('div', { class: 'cards', style: { position: 'static', height: '100%' } }); spanel.appendChild(scards);
-  const DECOR = [
-    { id: 'cortinas', name: 'Cortinas Sakura', img: 'decor_cortinas', gems: 30, desc: 'Cabina en flor' },
-    { id: 'linternas', name: 'Linternas', img: 'decor_linternas', gems: 40, desc: 'Luz cálida de feria' },
-    { id: 'vajilla', name: 'Vajilla Laca Roja', img: 'decor_vajilla', gems: 45, desc: 'Platos de Kioto' },
-    { id: 'uniforme', name: 'Uniforme 1964', img: 'decor_uniforme', gems: 60, desc: 'Edición Olímpica' }
-  ];
+  const DECOR = SHOP.decor;
   const PACKS = [
     { id: 'p1', name: 'Puñado de monedas', img: 'pack_c1', gems: 5, coins: 400 },
     { id: 'p2', name: 'Bolsa de monedas', img: 'pack_c2', gems: 10, coins: 1000 },
@@ -2199,14 +2231,18 @@ window.UI = (function () {
     P.save();
     const o = $('#ch-open'), img = o.querySelector('img'), tx = o.querySelector('.rw-txt');
     tx.innerHTML = ''; img.src = A('chest_closed'); img.className = 'shake'; modal('m-chest'); Sfx.play('click');
-    setTimeout(() => { img.src = A('chest_ajar'); img.className = ''; }, 500);
-    setTimeout(() => { img.src = A('chest_open'); img.className = 'pop'; tx.innerHTML = lines.join('<br>'); Sfx.play('coin'); }, 950);
+    o.dataset.lock = '1'; o.querySelector('.rw-tap').style.visibility = 'hidden'; chestLines = lines;
+    setTimeout(() => { img.src = A('chest_ajar'); img.className = ''; }, 600);
+    setTimeout(() => { img.src = A('chest_open'); img.className = 'pop'; tx.innerHTML = lines.join('<br>'); Sfx.play('coin'); }, 1100);
+    setTimeout(() => { o.dataset.lock = ''; o.querySelector('.rw-tap').style.visibility = ''; }, 1900);
   }
-  $('#ch-open').addEventListener('click', () => { modal('m-chest', false); renderTienda(); });
+  let chestLines = [];
+  /* el cofre no se cierra hasta que se ve el premio; al cerrar queda un aviso con lo que salió */
+  $('#ch-open').addEventListener('click', (e) => { const o = $('#ch-open'); if (o.dataset.lock) return; modal('m-chest', false); toast('Te salió: ' + chestLines.join(' · '), 3500); renderTienda(); });
   function renderTienda() {
     $('#tienda-coins').textContent = fmt(P.s.coins); $('#tienda-gems').textContent = P.s.gems;
     th.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === shopTab));
-    let cards = [];
+    let cards = []; scards.classList.remove('dense');
     if (shopTab === 'recetas') {
       P.s.recipeLv = P.s.recipeLv || {};
       cards = RECIPES.filter(r => !r.mx && !r.city).map(r => { const lv = P.s.recipeLv[r.id] || 0, cost = r.shopCost * (lv + 1); return `<div class="card"><h3>${r.name}</h3><div class="art"><img src="${A(r.dish)}" alt=""></div><div class="desc" style="min-height:0">+25 por platillo · Nv. ${lv}/3</div><button class="btn btn-gold" data-buy="rec:${r.id}" ${lv >= 3 ? 'disabled' : ''}>${lv >= 3 ? 'MÁX' : `<img class="coin" src="${A('ic_coin')}" alt="">${fmt(cost)}`}</button></div>`; });
@@ -2215,7 +2251,14 @@ window.UI = (function () {
       cards = P.UPGRADES.ingredientes.map(upgCard); scards.style.gridTemplateColumns = 'repeat(3,1fr)'; scards.style.gridTemplateRows = '1fr';
     } else if (shopTab === 'decoracion') {
       cards = DECOR.map(d => { const own = P.s.decor[d.id]; return `<div class="card"><h3>${d.name}</h3><div class="art"><img src="${A(d.img)}" alt=""></div><div class="desc">${d.desc}</div><button class="btn ${own ? 'btn-cream' : 'btn-gold'}" data-buy="dec:${d.id}" ${own ? 'disabled' : ''}>${own ? 'Tuya' : `<img class="coin" src="${A('ic_gem')}" alt="">${d.gems}`}</button></div>`; });
-      scards.style.gridTemplateColumns = 'repeat(4,1fr)'; scards.style.gridTemplateRows = '1fr';
+      scards.style.gridTemplateColumns = 'repeat(4,1fr)'; scards.style.gridTemplateRows = 'repeat(2,1fr)'; scards.classList.add('dense');
+    } else if (shopTab === 'estilo') {
+      cards = SHOP.style.map(d => { const own = SHOP.owned(d.id), on = d.slot && SHOP.equipped(d.slot) === d.id;
+        const btn = !own ? `<button class="btn btn-gold" data-sty="${d.id}"><img class="coin" src="${A('ic_gem')}" alt="">${d.gems}</button>`
+          : !d.slot ? `<button class="btn btn-cream" disabled>Tuya</button>`
+          : `<button class="btn ${on ? 'btn-cream' : 'btn-green'}" data-sty="${d.id}">${on ? 'Puesto ✓' : 'Usar'}</button>`;
+        return `<div class="card ${on ? 'equip' : ''}"><h3>${d.name}</h3><div class="art"><img src="${A(d.img)}" alt=""></div><div class="desc">${d.desc}</div>${btn}</div>`; });
+      scards.style.gridTemplateColumns = 'repeat(4,1fr)'; scards.style.gridTemplateRows = 'repeat(2,1fr)'; scards.classList.add('dense');
     } else if (shopTab === 'cofres') {
       cards = CHESTS.map(c => `<div class="card"><h3>${c.name}</h3><div class="art"><img src="${A(c.img)}" alt=""></div><div class="desc">${c.desc}</div><button class="btn btn-gold" data-chest="${c.id}"><img class="coin" src="${A('ic_gem')}" alt="">${c.gems}</button></div>`);
       scards.style.gridTemplateColumns = 'repeat(3,1fr)'; scards.style.gridTemplateRows = '1fr';
@@ -2227,6 +2270,13 @@ window.UI = (function () {
   }
   scards.addEventListener('click', (e) => {
     const ch = e.target.closest('[data-chest]'); if (ch) return openChest(CHESTS.find(c => c.id === ch.dataset.chest));
+    const sy = e.target.closest('[data-sty]');
+    if (sy) { const d = SHOP.style.find(x => x.id === sy.dataset.sty); P.s.equip = P.s.equip || {};
+      const had = SHOP.owned(d.id);
+      if (!had) { if (!P.spend(d.gems, 'gems')) { Sfx.play('buzz'); return toast('Te faltan gemas'); } P.s.decor[d.id] = true; Sfx.play('coin'); toast('¡' + d.name + ' es tuyo!'); }
+      else Sfx.play('click');
+      if (d.slot) P.s.equip[d.slot] = had && P.s.equip[d.slot] === d.id ? null : d.id;   // tocar "Puesto" lo quita
+      P.save(); return renderTienda(); }
     const b = e.target.closest('[data-buy],[data-u]'); if (!b || b.dataset.u) return;
     const [k, id] = b.dataset.buy.split(':');
     let ok = false;
@@ -2241,7 +2291,7 @@ window.UI = (function () {
   let lastEnd = null;
   Kitchen.on('end', (r) => {
     lastEnd = r;
-    $('#res-att').src = A(r.won ? 'att_cheer' : 'att_worried');
+    $('#res-att').src = A(SHOP.uniform() || (r.won ? 'att_cheer' : 'att_worried'));
     $('#res-title').textContent = r.won ? '¡Nivel Completado!' : '¡Se acabó el tiempo!';
     $('#res-stars').innerHTML = [0, 1, 2].map(i => `<img src="${A(i < r.stars ? 'ic_star' : 'ic_star_off')}" style="width:${i === 1 ? 170 : 130}px;height:${i === 1 ? 170 : 130}px" alt="">`).join('');
     $('#res-score').textContent = fmt(r.score); $('#res-served').textContent = r.served + '/' + r.level.goal;
@@ -2280,7 +2330,7 @@ window.UI = (function () {
   const { $, el, patch, hot, register, go, toast, floater, modal, A } = UI;
   const scr = register('kitchen', 'cab_A', (arg) => {
     if (arg === 'resume') { Kitchen.A.resume(); return; }
-    Kitchen.start(arg); scene = ''; buildGalley(); render(true); maybeHowTo();
+    Kitchen.start(arg); scene = ''; att.src = poseImg('att_tray'); buildDeco(); buildGalley(); render(true); maybeHowTo();
   });
   const bg = scr.querySelector('.bg');
   const att = el('img', { class: 'attendant', src: A('att_tray'), alt: 'Azafata' }); scr.appendChild(att);
@@ -2439,8 +2489,27 @@ window.UI = (function () {
     if (Kitchen.level.menu.some(id => !seen[id])) setTimeout(() => openHowTo(true), 350);
   }
 
+  /* decoraciones y mascota visibles dentro de la cabina */
+  const deco = el('div', { class: 'deco' }); scr.insertBefore(deco, att);
+  const DECO_POS = {
+    dc_faroles: [{ left: 250, top: 100, width: 380 }, { left: 1146, top: 100, width: 380, flip: true }],
+    dc_campana: [{ left: 1500, top: 96, width: 96 }],
+    dc_ventana: [{ left: 150, top: 150, width: 150 }],
+    dc_bonsai: [{ left: 948, top: 330, width: 96, z: 3 }],
+    cart: [{ left: 690, top: 300, width: 128, z: 3 }],
+    pet_salchi: [{ left: 560, top: 585, width: 160, z: 14 }]
+  };
+  function buildDeco() {
+    deco.innerHTML = '';
+    const put = (img, list) => list.forEach(pos => deco.appendChild(el('img', { src: A(img), alt: '', style: { left: pos.left + 'px', top: pos.top + 'px', width: pos.width + 'px', zIndex: pos.z || 2, transform: pos.flip ? 'scaleX(-1)' : '' } })));
+    ['dc_ventana', 'dc_bonsai', 'dc_faroles', 'dc_campana'].forEach(id => { if (SHOP.owned(id)) put(id, DECO_POS[id]); });
+    const c = SHOP.equipped('cart'); if (c) put(c, DECO_POS.cart);
+    if (SHOP.owned('pet_salchi')) put('pet_salchi', DECO_POS.pet_salchi);
+  }
   let poseT = 0, pose = 'att_tray';
-  function setPose(p, ms) { pose = p; att.src = A(p); clearTimeout(poseT); if (ms) poseT = setTimeout(() => { pose = 'att_tray'; att.src = A('att_tray'); }, ms); }
+  /* con uniforme comprado se usa ese dibujo en todas las poses */
+  const poseImg = (p) => A(SHOP.uniform() || p);
+  function setPose(p, ms) { pose = p; att.src = poseImg(p); att.classList.toggle('bump', !!SHOP.uniform() && p !== 'att_tray'); clearTimeout(poseT); if (ms) poseT = setTimeout(() => { pose = 'att_tray'; att.src = poseImg('att_tray'); att.classList.remove('bump'); }, ms); }
 
   let lastR = 0, scene = '';
   function render(force) {
