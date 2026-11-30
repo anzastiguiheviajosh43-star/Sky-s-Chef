@@ -39,25 +39,30 @@ window.Sfx = (function () {
 /* Música de fondo en todo el juego: al terminar una pista entra otra al azar.
    Arranca con el primer toque (los navegadores no dejan sonar antes). */
 window.Music = (function () {
-  const TRACKS = ['vuelo1.mp3', 'vuelo2.mp3'];
+  /* Un solo reproductor que se reutiliza: en iPhone, un audio nuevo creado sin toque no suena,
+     por eso al terminar una canción se cambia la pista en el mismo reproductor. */
+  const TRACKS = ['vuelo1.mp3', 'vuelo2.mp3', 'vuelo3.mp3'];
   const VOL = 0.4;
-  let a = null, on = true, started = false, duckT = null;
-  function next() {
-    if (a) { a.onended = null; a.pause(); }
-    a = new Audio(TRACKS[Math.floor(Math.random() * TRACKS.length)]);
-    a.volume = VOL; a.onended = next;
-    if (on) a.play().catch(() => {});
-  }
+  const a = new Audio(); a.preload = 'auto'; a.volume = VOL;
+  let on = true, started = false, held = false, duckT = null, last = -1;
+  function pick() { let i = Math.floor(Math.random() * TRACKS.length); if (TRACKS.length > 1 && i === last && Math.random() < 0.5) i = (i + 1) % TRACKS.length; last = i; return TRACKS[i]; }
+  function play() { if (on && !held && !document.hidden) a.play().catch(() => {}); }
+  function next() { a.src = pick(); a.currentTime = 0; play(); }
+  a.addEventListener('ended', next);
+  a.addEventListener('error', () => setTimeout(next, 500));
   function start() { if (started) return; started = true; next(); }
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, start, { once: true }));
+  /* si el sistema la detuvo (llamada, otra app), cualquier toque la retoma */
+  addEventListener('pointerdown', () => { if (started && a.paused) play(); });
+  /* respaldo: si se quedó parada sin razón, la vuelve a poner */
+  setInterval(() => { if (started && on && !held && !document.hidden && (a.paused || a.ended)) { if (a.ended || (a.duration && a.currentTime >= a.duration - 0.3)) next(); else play(); } }, 2000);
   return {
-    start,
-    /* baja el volumen un rato (pausa, final del vuelo) */
-    duck(v = 0.15, ms = 0) { if (!a) return; clearTimeout(duckT); a.volume = v; if (ms) duckT = setTimeout(() => a && (a.volume = VOL), ms); },
-    unduck() { clearTimeout(duckT); if (a) a.volume = VOL; },
-    pause: () => a && a.pause(),
-    resume: () => { if (a && on) a.play().catch(() => {}); },
-    set: (v) => { on = v; if (!a) return; v ? a.play().catch(() => {}) : a.pause(); }
+    start, _el: a,
+    duck(v = 0.15, ms = 0) { clearTimeout(duckT); a.volume = v; if (ms) duckT = setTimeout(() => a.volume = VOL, ms); },
+    unduck() { clearTimeout(duckT); a.volume = VOL; },
+    pause() { held = true; a.pause(); },
+    resume() { held = false; play(); },
+    set(v) { on = v; v ? play() : a.pause(); }
   };
 })();
 
