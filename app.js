@@ -1713,7 +1713,7 @@ window.UI = (function () {
     const W = Math.round(Math.min(2600, Math.max(1776, 1168 * vw / vh)));
     const s = Math.min(vw / W, vh / 1168);
     M = (W - 1776) / 2;
-    stage().style.width = W + 'px'; stage().style.setProperty('--m', M + 'px');
+    stage().style.width = W + 'px'; stage().classList.toggle('narrow', W < 2150); stage().style.setProperty('--m', M + 'px');
     stage().style.transform = `translate(-50%,-50%) scale(${s})`;
     UI.scale = s;
   }

@@ -394,3 +394,27 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 .slot .item{position:static;display:block}
 .station.multi{min-width:150px}
 #stations{min-width:min-content}
+
+/* pantallas menos alargadas (iPad): barra de cocina más compacta para que los ingredientes respiren */
+.narrow #galley{gap:12px;padding-left:14px;padding-right:14px}
+.narrow .book-btn{flex:0 0 84px;min-width:84px;font-size:0}
+.narrow .book-btn img{width:66px;height:66px}
+.narrow #aisles{flex:0 0 196px;min-width:196px;grid-template-columns:repeat(2,84px);grid-auto-rows:120px;gap:12px}
+.narrow .aisle-btn{height:120px;font-size:46px}
+.narrow .station.multi{flex:0 0 150px;min-width:150px}
+.narrow .station.multi .hd{font-size:0}.narrow .station.multi .hd img{width:56px;height:42px}
+.narrow .station{flex:0 0 150px;min-width:130px}
+.narrow .plate{flex:0 0 104px;min-width:96px}
+.narrow .plate .pl{font-size:20px}
+.narrow .trash{flex:0 0 76px;min-width:72px}
+.narrow #ings{min-width:0;gap:10px}
+.narrow #ings .ing{font-size:21px;padding:4px 2px;letter-spacing:-1px}
+.narrow #ings .ing img{width:66px;height:66px}
+.narrow #plates{min-width:min-content;flex:none}
+.narrow .station.multi{flex:0 0 128px;min-width:128px}
+.narrow .plate{flex:0 0 90px;min-width:90px;width:90px}
+.narrow .plate .stack img{width:56px;height:56px}.narrow .plate .full{width:84px!important}
+.narrow .trash{flex:0 0 70px;min-width:70px;width:70px;font-size:18px}.narrow .trash img{width:56px;height:56px}
+.narrow #ings{flex:1 1 0}
+.narrow #ings .ing{font-size:19px;white-space:normal;line-height:1;text-align:center;overflow:hidden}
+.narrow .plate .stack img[style]{width:78px!important}.narrow .slot{gap:4px;padding:0 5px}.narrow .slot .item{width:50px;height:50px}
