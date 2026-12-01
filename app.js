@@ -1295,24 +1295,24 @@ window.SHOP = {
 window.Player = (function () {
   const UPGRADES = {
     cocina: [
-      { id: 'estufa', name: 'Estufa Mejorada', img: 'up_estufa', desc: 'Olla y plancha cocinan más rápido', base: 1500, max: 5 },
-      { id: 'cafetera', name: 'Cafetera Rápida', img: 'up_cafetera', desc: 'Con café los pasajeros esperan más', base: 1200, max: 5 },
-      { id: 'horno', name: 'Horno Turbo', img: 'up_horno', desc: 'La freidora termina antes', base: 1200, max: 5 }
+      { id: 'estufa', name: 'Estufa Mejorada', img: 'up_estufa', desc: 'Olla y plancha cocinan 10% más rápido por nivel', base: 1500, max: 5 },
+      { id: 'cafetera', name: 'Cafetera Rápida', img: 'up_cafetera', desc: 'Pasajeros +7% de paciencia por nivel', base: 1200, max: 5 },
+      { id: 'horno', name: 'Horno Turbo', img: 'up_horno', desc: 'La freidora cocina 10% más rápido por nivel', base: 1200, max: 5 }
     ],
     ingredientes: [
-      { id: 'fideos', name: 'Fideos Artesanales', img: 'dish_ramen', desc: '+3 monedas por ramen', base: 900, max: 5 },
-      { id: 'pescado', name: 'Pescado Fresco', img: 'dish_sushi', desc: '+3 monedas por sushi', base: 1100, max: 5 },
-      { id: 'res', name: 'Carne Wagyu', img: 'dish_burger', desc: '+3 monedas por hamburguesa', base: 1300, max: 5 }
+      { id: 'fideos', name: 'Fideos Artesanales', img: 'dish_ramen', desc: '+3 monedas por cada ramen, por nivel', base: 900, max: 5 },
+      { id: 'pescado', name: 'Pescado Fresco', img: 'dish_sushi', desc: '+3 monedas por cada sushi, por nivel', base: 1100, max: 5 },
+      { id: 'res', name: 'Carne Wagyu', img: 'dish_burger', desc: '+3 monedas por cada hamburguesa, por nivel', base: 1300, max: 5 }
     ],
     aeronave: [
-      { id: 'asientos', name: 'Asientos Cómodos', img: 'up_asiento', desc: 'La paciencia baja más lento', base: 1800, max: 5 },
-      { id: 'carrito', name: 'Carrito Veloz', img: 'up_carrito', desc: 'Un plato extra en la barra', base: 2500, max: 2 },
-      { id: 'avion', name: 'Avión Más Grande', img: 'plane', desc: 'Más tiempo en cada vuelo', base: 3000, max: 3 }
+      { id: 'asientos', name: 'Asientos Cómodos', img: 'up_asiento', desc: 'Pasajeros +7% de paciencia por nivel', base: 1800, max: 5 },
+      { id: 'carrito', name: 'Carrito Veloz', img: 'up_carrito', desc: '+1 plato en la barra por nivel', base: 2500, max: 2 },
+      { id: 'avion', name: 'Avión Más Grande', img: 'plane', desc: '+10 segundos en cada vuelo por nivel', base: 3000, max: 3 }
     ],
     habilidades: [
-      { id: 'sonrisa', name: 'Sonrisa Hospitalaria', img: 'ic_star', desc: 'Propinas más grandes', base: 1300, max: 5 },
-      { id: 'reflejos', name: 'Reflejos de Chef', img: 'ic_clock', desc: 'La comida tarda más en quemarse', base: 1000, max: 5 },
-      { id: 'memoria', name: 'Buena Memoria', img: 'ic_book', desc: 'Más margen para 2 estrellas', base: 1600, max: 3 }
+      { id: 'sonrisa', name: 'Sonrisa Hospitalaria', img: 'ic_star', desc: 'Propinas +10% por nivel', base: 1300, max: 5 },
+      { id: 'reflejos', name: 'Reflejos de Chef', img: 'ic_clock', desc: 'La comida tarda +1.5 s más en quemarse por nivel', base: 1000, max: 5 },
+      { id: 'memoria', name: 'Buena Memoria', img: 'ic_book', desc: '2 ⭐ aunque se enoje 1 pasajero más, por nivel', base: 1600, max: 3 }
     ]
   };
   const seedStars = (arr) => arr;
@@ -1330,6 +1330,7 @@ window.Player = (function () {
     lastCity: 'tokio', lastLevel: 'tokio-1'
   };
   let s = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), Storage.load() || {});
+  ['coins', 'gems', 'xp'].forEach(k => { if (!Number.isFinite(s[k])) s[k] = DEFAULT[k]; });   // repara datos dañados
   const listeners = [];
   const save = () => { Storage.save(s); listeners.forEach(f => f()); };
   const api = {
@@ -1338,7 +1339,7 @@ window.Player = (function () {
     fmt: (n) => Math.round(n).toLocaleString('en-US'),
     addCoins(n) { s.coins += n; save(); },
     addGems(n) { s.gems += n; save(); },
-    spend(n, cur = 'coins') { if (s[cur] < n) return false; s[cur] -= n; save(); return true; },
+    spend(n, cur = 'coins') { if (!Number.isFinite(n) || n < 0 || s[cur] < n) return false; s[cur] -= n; save(); return true; },
     addXP(n) { s.xp += n; let up = false; while (s.xp >= 100) { s.xp -= 100; s.level++; up = true; } save(); return up; },
     upgLevel(id) { return s.upg[id] || 0; },
     upgCost(u) { return Math.round(u.base * 1.8 * Math.pow(1.6, Math.max(0, api.upgLevel(u.id) - 1)) / 50) * 50; },
@@ -2205,7 +2206,7 @@ window.UI = (function () {
   tienda.appendChild(el('div', { class: 'patch', id: 'tienda-gems', style: { left: '1515px', top: '28px', width: '68px', height: '62px', background: '#271a3e', fontSize: '30px' }, class: 'patch num', 'data-base': 30 }));
   hot('tienda', 'home', () => go('menu'), { x: 1648, y: 18, w: 100, h: 92 });
   const th = el('div', { class: 'tabs-h shop-tabs', style: { top: '150px' } }); tienda.appendChild(th);
-  const SHOPT = { recetas: 'Recetas', ingredientes: 'Ingredientes', decoracion: 'Decoración', estilo: 'Estilo', cofres: 'Cofres', packs: 'Packs' };
+  const SHOPT = { recetas: 'Recetas', mejoras: 'Mejoras', decoracion: 'Decoración', estilo: 'Estilo', cofres: 'Cofres', packs: 'Packs' };
   Object.keys(SHOPT).forEach(k => { const b = el('button', { class: 'tab', 'data-t': k }, SHOPT[k]); b.addEventListener('click', () => { Sfx.play('click'); shopTab = k; renderTienda(); }); th.appendChild(b); });
   const spanel = el('div', { class: 'px-dark', style: { position: 'absolute', left: '220px', top: '246px', right: '40px', bottom: '40px', borderRadius: '28px', padding: '28px' } }); tienda.appendChild(spanel);
   const scards = el('div', { class: 'cards', style: { position: 'static', height: '100%' } }); spanel.appendChild(scards);
@@ -2245,17 +2246,27 @@ window.UI = (function () {
   }
   let chestLines = [];
   /* el cofre no se cierra hasta que se ve el premio; al cerrar queda un aviso con lo que salió */
-  $('#ch-open').addEventListener('click', (e) => { const o = $('#ch-open'); if (o.dataset.lock) return; modal('m-chest', false); toast('Te salió: ' + chestLines.join(' · '), 3500); renderTienda(); });
+  $('#ch-open').addEventListener('click', (e) => { const o = $('#ch-open'); if (o.dataset.lock) return; modal('m-chest', false); toast('Te salió: ' + chestLines.join(' · ') + (chestLines.some(l => l.includes('Nv.')) ? ' (ve tus mejoras en Tienda → Mejoras)' : ''), 4500); renderTienda(); });
+  /* precio por nivel de receta (las ciudades nuevas no traían precio: se calcula con el precio del platillo) */
+  const recCost = (r, lv) => Math.round((r.shopCost || r.price * 7) * 2.5 * (lv + 1) / 50) * 50;
   function renderTienda() {
     $('#tienda-coins').textContent = fmt(P.s.coins); $('#tienda-gems').textContent = P.s.gems;
     th.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === shopTab));
-    let cards = []; scards.classList.remove('dense');
+    let cards = []; scards.classList.remove('dense', 'scroll'); scards.scrollTop = 0;
     if (shopTab === 'recetas') {
       P.s.recipeLv = P.s.recipeLv || {};
-      cards = RECIPES.filter(r => !r.mx && !r.city).map(r => { const lv = P.s.recipeLv[r.id] || 0, cost = Math.round(r.shopCost * 2.5 * (lv + 1) / 50) * 50; return `<div class="card"><h3>${r.name}</h3><div class="art"><img src="${A(r.dish)}" alt=""></div><div class="desc" style="min-height:0">+8 por platillo · Nv. ${lv}/3</div><button class="btn btn-gold" data-buy="rec:${r.id}" ${lv >= 3 ? 'disabled' : ''}>${lv >= 3 ? 'MÁX' : `<img class="coin" src="${A('ic_coin')}" alt="">${fmt(cost)}`}</button></div>`; });
-      scards.style.gridTemplateColumns = 'repeat(3,1fr)'; scards.style.gridTemplateRows = 'repeat(2,1fr)';
-    } else if (shopTab === 'ingredientes') {
-      cards = P.UPGRADES.ingredientes.map(upgCard); scards.style.gridTemplateColumns = 'repeat(3,1fr)'; scards.style.gridTemplateRows = '1fr';
+      /* recetas de las 4 ciudades; las de ciudades cerradas se ven pero no se pueden mejorar */
+      const cityOf = (r) => r.mx ? 'cdmx' : r.city || 'tokio';
+      cards = CITIES.map(c => {
+        const open = Levels.cityOpen(c);
+        return `<div class="shop-sec">${c.name}${open ? '' : ' · 🔒 cerrada'}</div>` + RECIPES.filter(r => cityOf(r) === c.id).map(r => { const lv = P.s.recipeLv[r.id] || 0, cost = recCost(r, lv);
+          return `<div class="card"><h3>${r.name}</h3><div class="art"><img src="${A(r.dish)}" alt=""></div><div class="desc">+8 monedas por platillo · Nv. ${lv}/3</div><button class="btn btn-gold" data-buy="rec:${r.id}" ${lv >= 3 || !open ? 'disabled' : ''}>${lv >= 3 ? 'MÁX' : !open ? '🔒' : `<img class="coin" src="${A('ic_coin')}" alt="">${fmt(cost)}`}</button></div>`; }).join('');
+      });
+      scards.style.gridTemplateColumns = 'repeat(6,minmax(0,1fr))'; scards.style.gridTemplateRows = ''; scards.classList.add('dense', 'scroll');
+    } else if (shopTab === 'mejoras') {
+      const SEC = { cocina: 'Cocina', aeronave: 'Avión', habilidades: 'Habilidades', ingredientes: 'Ingredientes' };
+      cards = Object.keys(SEC).map(k => `<div class="shop-sec">${SEC[k]}</div>` + P.UPGRADES[k].map(upgCard).join(''));
+      scards.style.gridTemplateColumns = 'repeat(3,1fr)'; scards.style.gridTemplateRows = ''; scards.classList.add('dense', 'scroll');
     } else if (shopTab === 'decoracion') {
       cards = DECOR.map(d => { const own = P.s.decor[d.id]; return `<div class="card"><h3>${d.name}</h3><div class="art"><img src="${A(d.img)}" alt=""></div><div class="desc">${d.desc}</div><button class="btn ${own ? 'btn-cream' : 'btn-gold'}" data-buy="dec:${d.id}" ${own ? 'disabled' : ''}>${own ? 'Tuya' : `<img class="coin" src="${A('ic_gem')}" alt="">${d.gems}`}</button></div>`; });
       scards.style.gridTemplateColumns = 'repeat(4,1fr)'; scards.style.gridTemplateRows = 'repeat(2,1fr)'; scards.classList.add('dense');
@@ -2284,14 +2295,18 @@ window.UI = (function () {
       else Sfx.play('click');
       if (d.slot) P.s.equip[d.slot] = had && P.s.equip[d.slot] === d.id ? null : d.id;   // tocar "Puesto" lo quita
       P.save(); return renderTienda(); }
-    const b = e.target.closest('[data-buy],[data-u]'); if (!b || b.dataset.u) return;
+    const ub = e.target.closest('[data-u]');
+    if (ub) { const u = Object.values(P.UPGRADES).flat().find(x => x.id === ub.dataset.u), r = P.buyUpgrade(u);
+      if (r === 'ok') { Sfx.play('coin'); toast(u.name + ' → Nv. ' + P.upgLevel(u.id)); } else { Sfx.play('buzz'); toast(r === 'max' ? 'Ya está al máximo' : 'Te faltan monedas'); }
+      const y = scards.scrollTop; renderTienda(); scards.scrollTop = y; return; }
+    const b = e.target.closest('[data-buy]'); if (!b) return;
     const [k, id] = b.dataset.buy.split(':');
     let ok = false;
-    if (k === 'rec') { const r = RecipesData.get(id); const lv = P.s.recipeLv[id] || 0; ok = P.spend(Math.round(r.shopCost * 2.5 * (lv + 1) / 50) * 50); if (ok) { P.s.recipeLv[id] = lv + 1; P.save(); } }
+    if (k === 'rec') { const r = RecipesData.get(id); const lv = P.s.recipeLv[id] || 0; ok = P.spend(recCost(r, lv)); if (ok) { P.s.recipeLv[id] = lv + 1; P.save(); } }
     if (k === 'dec') { const d = DECOR.find(x => x.id === id); ok = P.spend(d.gems, 'gems'); if (ok) { P.s.decor[id] = true; P.save(); } }
     if (k === 'pack') { const p = PACKS.find(x => x.id === id); if (p.coins) { ok = P.spend(p.gems, 'gems'); if (ok) P.addCoins(p.coins); } else { ok = P.spend(p.cost); if (ok) { P.s.gems += p.gemsOut; P.save(); } } }
     Sfx.play(ok ? 'coin' : 'buzz'); toast(ok ? '¡Comprado!' : ((k === 'pack' && id[0] === 'p') || k === 'dec' ? 'Te faltan gemas' : 'Te faltan monedas'));
-    renderTienda();
+    const y = scards.scrollTop; renderTienda(); scards.scrollTop = y;
   });
 
   /* ===================== RESULTADOS ===================== */
