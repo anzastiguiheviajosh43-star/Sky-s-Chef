@@ -209,7 +209,7 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 .rstats{position:absolute;left:560px;width:760px;top:580px;display:flex;flex-direction:column;gap:18px;font-size:46px;color:#2a1e2e}
 .rstats div{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:6px dotted #d8b88a}
 .rstats b{font-family:'Press';font-weight:400;font-size:38px;display:flex;align-items:center;gap:12px}
-.rbtns{position:absolute;left:0;right:0;top:930px;display:flex;justify-content:center;gap:26px;padding-left:300px}
+.rbtns{position:absolute;left:0;right:0;top:930px;display:flex;justify-content:center;gap:26px;padding-left:52px}
 .rbtns .btn{height:120px;padding:0 40px;font-size:46px}
 
 #ings.compact .ing{flex-direction:column;justify-content:center;gap:4px;font-size:24px;padding:4px}
@@ -482,3 +482,22 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 .pf-bg{top:0!important;width:2240px!important;height:1024px!important}
 .pf-att{transform:none!important;z-index:5!important}
 .pf-prev{background:#3a2418}
+
+/* mensaje del cofre: si no cabe, corre de lado a lado */
+.rw-txt{width:1400px;max-width:1400px;overflow:hidden;white-space:nowrap;text-align:center;justify-self:center}
+.rw-txt .mq{display:inline-block}
+.rw-txt.marq{text-align:left;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.rw-txt.marq .mq{padding-left:100%;animation:mq var(--d,10s) linear infinite}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+#ch-open img{cursor:pointer}
+/* simetría: panel de pausa centrado en la pantalla */
+#m-pause>*{translate:-2px -56px}
+/* reto diario: columnas a la misma altura */
+.dl-grid{align-items:stretch}.dl-top{align-self:stretch}
+.dl-city{display:flex;flex-direction:column;align-items:center}
+/* perfil: título del cuarto debajo del listón, columnas parejas */
+.pf-grid{grid-template-columns:1fr 1fr!important}
+.pf-right .pf-h{text-align:center}
+.pf-prev{margin-top:20px}
+/* tienda: barra de título simétrica */
+#scr-tienda .hudstrip,#scr-mejoras .hudstrip{left:50%;transform:translateX(-50%)}

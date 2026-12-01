@@ -2004,6 +2004,10 @@ window.UI = (function () {
   }
   /* cuarto de la azafata: lugares fijos (coordenadas de la imagen 2240×1024) */
   const ROOM = {
+    cortinas: [{ left: 30, top: 350, width: 350, z: 3 }],
+    linternas: [{ left: 930, top: 240, width: 340 }],
+    vajilla: [{ left: 1580, top: 575, width: 150, z: 3 }],
+    uniforme: [{ left: 660, top: 560, width: 190, z: 3 }],
     dc_faroles: [{ left: 420, top: 150, width: 520 }, { left: 1330, top: 150, width: 520, flip: true }],
     dc_campana: [{ left: 1590, top: 300, width: 110 }],
     dc_ventana: [{ left: 985, top: 360, width: 230 }],
@@ -2015,7 +2019,7 @@ window.UI = (function () {
   function renderCabin() {
     const stg = $('#pf-stage'), dbox = $('#pf-deco'); dbox.innerHTML = '';
     const put = (img, list) => list.forEach(p => dbox.appendChild(el('img', { src: A(img), alt: '', style: { left: p.left + 'px', top: p.top + 'px', width: p.width + 'px', zIndex: p.z || 2, transform: p.flip ? 'scaleX(-1)' : '' } })));
-    ['dc_ventana', 'dc_bonsai', 'dc_faroles', 'dc_campana'].forEach(id => { if (SHOP.shown(id)) put(id, ROOM[id]); });
+    SHOP.decor.forEach(d => { if (SHOP.shown(d.id) && ROOM[d.id]) put(d.img, ROOM[d.id]); });
     const c = SHOP.equipped('cart'); if (c && SHOP.shown(c)) put(c, ROOM.cart);
     if (SHOP.shown('pet_salchi')) put('pet_salchi', ROOM.pet_salchi);
     const at = stg.querySelector('.pf-att'); at.src = A(SHOP.uniform() || 'att_tray');
@@ -2023,9 +2027,9 @@ window.UI = (function () {
     stg.querySelector('.pf-bg').src = A('room');
     const sc = Math.min($('.pf-prev').clientWidth / 2240, $('.pf-prev').clientHeight / 1024) || 0.42;
     stg.style.transform = `translateX(-50%) scale(${sc})`;
-    const own = [...SHOP.decor.filter(d => d.show), ...SHOP.style].filter(d => SHOP.owned(d.id));
+    const own = [...SHOP.decor, ...SHOP.style].filter(d => SHOP.owned(d.id));
     const box = $('#pf-items');
-    if (!own.length) { box.innerHTML = `<div class="pf-empty">Aún no tienes decoraciones para tu cuarto.<br>Cómpralas con gemas en <b>Tienda → Decoración / Estilo</b>.</div><button class="btn btn-gold" style="height:90px;padding:0 40px;font-size:36px;margin:auto" onclick="UI.modal('m-profile',false);UI.go('tienda','decoracion')">Ir a la tienda</button>`; return; }
+    if (!own.length) { box.innerHTML = `<div class="pf-empty">Aún no tienes decoraciones para tu cuarto.<br>Cómpralas con gemas en <b>Tienda → Decoración / Estilo</b>.</div><button class="btn btn-gold" style="grid-column:1/-1;justify-self:center;height:90px;padding:0 50px;font-size:36px" onclick="UI.modal('m-profile',false);UI.go('tienda','decoracion')">Ir a la tienda</button>`; return; }
     box.innerHTML = own.map(d => { const on = d.slot ? SHOP.equipped(d.slot) === d.id : SHOP.shown(d.id);
       return `<button class="pf-it ${on ? 'on' : ''}" data-it="${d.id}"><img src="${A(d.img)}" alt=""><span>${d.name}</span><i>${on ? (d.slot ? 'Puesto' : 'Visible') : (d.slot ? 'Usar' : 'Oculto')}</i></button>`; }).join('');
   }
@@ -2289,7 +2293,7 @@ window.UI = (function () {
   const th = el('div', { class: 'tabs-h shop-tabs', style: { top: '150px' } }); tienda.appendChild(th);
   const SHOPT = { recetas: 'Recetas', mejoras: 'Mejoras', decoracion: 'Decoración', estilo: 'Estilo', cofres: 'Cofres', packs: 'Packs' };
   Object.keys(SHOPT).forEach(k => { const b = el('button', { class: 'tab', 'data-t': k }, SHOPT[k]); b.addEventListener('click', () => { Sfx.play('click'); shopTab = k; renderTienda(); }); th.appendChild(b); });
-  const spanel = el('div', { class: 'px-dark', style: { position: 'absolute', left: '220px', top: '246px', right: '40px', bottom: '40px', borderRadius: '28px', padding: '28px' } }); tienda.appendChild(spanel);
+  const spanel = el('div', { class: 'px-dark', style: { position: 'absolute', left: '130px', top: '246px', right: '130px', bottom: '40px', borderRadius: '28px', padding: '28px' } }); tienda.appendChild(spanel);
   const scards = el('div', { class: 'cards', style: { position: 'static', height: '100%' } }); spanel.appendChild(scards);
   const DECOR = SHOP.decor;
   const PACKS = [
@@ -2320,14 +2324,27 @@ window.UI = (function () {
     P.save();
     const o = $('#ch-open'), img = o.querySelector('img'), tx = o.querySelector('.rw-txt');
     tx.innerHTML = ''; img.src = A('chest_closed'); img.className = 'shake'; modal('m-chest'); Sfx.play('click');
-    o.dataset.lock = '1'; o.querySelector('.rw-tap').style.visibility = 'hidden'; chestLines = lines;
-    setTimeout(() => { img.src = A('chest_ajar'); img.className = ''; }, 600);
-    setTimeout(() => { img.src = A('chest_open'); img.className = 'pop'; tx.innerHTML = lines.join('<br>'); Sfx.play('coin'); }, 1100);
-    setTimeout(() => { o.dataset.lock = ''; o.querySelector('.rw-tap').style.visibility = ''; }, 1900);
+    o.querySelector('.rw-tap').textContent = 'Toca el cofre para abrirlo';
+    chestLines = lines; chestState = 'closed';
   }
-  let chestLines = [];
-  /* el cofre no se cierra hasta que se ve el premio; al cerrar queda un aviso con lo que salió */
-  $('#ch-open').addEventListener('click', (e) => { const o = $('#ch-open'); if (o.dataset.lock) return; modal('m-chest', false); toast('Te salió: ' + chestLines.join(' · ') + (chestLines.some(l => l.includes('Nv.')) ? ' (ve tus mejoras en Tienda → Mejoras)' : ''), 4500); renderTienda(); });
+  let chestLines = [], chestState = '';
+  /* 1er toque: abre y muestra el premio · 2º toque: cierra (con un aviso de lo que salió) */
+  $('#ch-open').addEventListener('click', () => {
+    const o = $('#ch-open'), img = o.querySelector('img'), tx = o.querySelector('.rw-txt'), tap = o.querySelector('.rw-tap');
+    if (chestState === 'closed') {
+      chestState = 'anim'; tap.style.visibility = 'hidden'; img.className = ''; img.src = A('chest_ajar'); Sfx.play('click');
+      setTimeout(() => {
+        img.src = A('chest_open'); img.className = 'pop'; Sfx.play('coin');
+        tx.innerHTML = `<span class="mq">${chestLines.join(' · ')}</span>`;
+        const sp = tx.querySelector('.mq');
+        if (sp.scrollWidth > tx.clientWidth) { tx.classList.add('marq'); sp.style.setProperty('--d', Math.max(6, sp.scrollWidth / 160) + 's'); } else tx.classList.remove('marq');
+        setTimeout(() => { tap.textContent = 'Toca para cerrar'; tap.style.visibility = ''; chestState = 'open'; }, 500);
+      }, 550);
+    } else if (chestState === 'open') {
+      chestState = ''; modal('m-chest', false);
+      toast(chestLines.some(l => l.includes('Nv.')) ? '¡Premio guardado! Tus mejoras están en Tienda → Mejoras' : '¡Premio guardado!', 3500); renderTienda();
+    }
+  });
   /* precio por nivel de receta (las ciudades nuevas no traían precio: se calcula con el precio del platillo) */
   const recCost = (r, lv) => Math.round((r.shopCost || r.price * 7) * 2.5 * (lv + 1) / 50) * 50;
   function renderTienda() {
