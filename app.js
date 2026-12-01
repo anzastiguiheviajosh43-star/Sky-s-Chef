@@ -2002,13 +2002,30 @@ window.UI = (function () {
       <button class="btn btn-indigo pf-set" onclick="Sfx.play('click');UI.modal('m-profile',false);UI.modal('m-settings')"><img src="${A('ic_gear')}" alt="">Ajustes</button>`;
     renderCabin(); modal('m-profile');
   }
+  /* cuarto de la azafata: lugares fijos (coordenadas de la imagen 2240×1024) */
+  const ROOM = {
+    dc_faroles: [{ left: 420, top: 150, width: 520 }, { left: 1330, top: 150, width: 520, flip: true }],
+    dc_campana: [{ left: 1590, top: 300, width: 110 }],
+    dc_ventana: [{ left: 985, top: 360, width: 230 }],
+    dc_bonsai: [{ left: 150, top: 560, width: 180 }],
+    cart: [{ left: 1400, top: 700, width: 240, z: 4 }],
+    pet_salchi: [{ left: 1640, top: 650, width: 230, z: 6 }],
+    att: { left: 1050, top: 400, height: 580 }
+  };
   function renderCabin() {
-    const stg = $('#pf-stage'); stg.querySelector('.pf-bg').src = A('cab_A');
-    stg.querySelector('.pf-att').src = A(SHOP.uniform() || 'att_tray');
-    SHOP.paint($('#pf-deco'));
+    const stg = $('#pf-stage'), dbox = $('#pf-deco'); dbox.innerHTML = '';
+    const put = (img, list) => list.forEach(p => dbox.appendChild(el('img', { src: A(img), alt: '', style: { left: p.left + 'px', top: p.top + 'px', width: p.width + 'px', zIndex: p.z || 2, transform: p.flip ? 'scaleX(-1)' : '' } })));
+    ['dc_ventana', 'dc_bonsai', 'dc_faroles', 'dc_campana'].forEach(id => { if (SHOP.shown(id)) put(id, ROOM[id]); });
+    const c = SHOP.equipped('cart'); if (c && SHOP.shown(c)) put(c, ROOM.cart);
+    if (SHOP.shown('pet_salchi')) put('pet_salchi', ROOM.pet_salchi);
+    const at = stg.querySelector('.pf-att'); at.src = A(SHOP.uniform() || 'att_tray');
+    Object.assign(at.style, { left: ROOM.att.left + 'px', top: ROOM.att.top + 'px', height: ROOM.att.height + 'px' });
+    stg.querySelector('.pf-bg').src = A('room');
+    const sc = Math.min($('.pf-prev').clientWidth / 2240, $('.pf-prev').clientHeight / 1024) || 0.42;
+    stg.style.transform = `translateX(-50%) scale(${sc})`;
     const own = [...SHOP.decor.filter(d => d.show), ...SHOP.style].filter(d => SHOP.owned(d.id));
     const box = $('#pf-items');
-    if (!own.length) { box.innerHTML = `<div class="pf-empty">Aún no tienes decoraciones para la cabina.<br>Cómpralas con gemas en <b>Tienda → Decoración / Estilo</b>.</div><button class="btn btn-gold" style="height:90px;padding:0 40px;font-size:36px;margin:auto" onclick="UI.modal('m-profile',false);UI.go('tienda','decoracion')">Ir a la tienda</button>`; return; }
+    if (!own.length) { box.innerHTML = `<div class="pf-empty">Aún no tienes decoraciones para tu cuarto.<br>Cómpralas con gemas en <b>Tienda → Decoración / Estilo</b>.</div><button class="btn btn-gold" style="height:90px;padding:0 40px;font-size:36px;margin:auto" onclick="UI.modal('m-profile',false);UI.go('tienda','decoracion')">Ir a la tienda</button>`; return; }
     box.innerHTML = own.map(d => { const on = d.slot ? SHOP.equipped(d.slot) === d.id : SHOP.shown(d.id);
       return `<button class="pf-it ${on ? 'on' : ''}" data-it="${d.id}"><img src="${A(d.img)}" alt=""><span>${d.name}</span><i>${on ? (d.slot ? 'Puesto' : 'Visible') : (d.slot ? 'Usar' : 'Oculto')}</i></button>`; }).join('');
   }
