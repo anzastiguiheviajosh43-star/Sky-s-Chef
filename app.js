@@ -1287,7 +1287,26 @@ window.SHOP = {
     this.style.forEach(d => { if (this.owned(d.id) && (!d.slot || this.equipped(d.slot) === d.id)) t += d.b[k] || 0; });
     return t;
   },
-  uniform() { return this.equipped('uni'); }
+  uniform() { return this.equipped('uni'); },
+  /* posiciones dentro de la cabina (coordenadas del escenario, fondo con top:-200) */
+  DECO_POS: {
+    dc_faroles: [{ left: 250, top: 100, width: 380 }, { left: 1146, top: 100, width: 380, flip: true }],
+    dc_campana: [{ left: 1500, top: 96, width: 96 }],
+    dc_ventana: [{ left: 150, top: 150, width: 150 }],
+    dc_bonsai: [{ left: 948, top: 330, width: 96, z: 3 }],
+    cart: [{ left: 690, top: 300, width: 128, z: 3 }],
+    pet_salchi: [{ left: 560, top: 585, width: 160, z: 14 }]
+  },
+  shown(id) { return this.owned(id) && !(Player.s.hideDeco || {})[id]; },
+  /* pinta decoraciones visibles en un contenedor (cabina del vuelo o vista previa del perfil) */
+  paint(box) {
+    box.innerHTML = '';
+    const put = (img, list) => list.forEach(pos => { const i = document.createElement('img'); i.src = UI.A(img); i.alt = '';
+      Object.assign(i.style, { left: pos.left + 'px', top: pos.top + 'px', width: pos.width + 'px', zIndex: pos.z || 2, transform: pos.flip ? 'scaleX(-1)' : '' }); box.appendChild(i); });
+    ['dc_ventana', 'dc_bonsai', 'dc_faroles', 'dc_campana'].forEach(id => { if (this.shown(id)) put(id, this.DECO_POS[id]); });
+    const c = this.equipped('cart'); if (c && this.shown(c)) put(c, this.DECO_POS.cart);
+    if (this.shown('pet_salchi')) put('pet_salchi', this.DECO_POS.pet_salchi);
+  }
 };
 
 /* ==== js/player.js ==== */
@@ -1886,7 +1905,7 @@ window.UI = (function () {
       <button class="pill" data-k="shop" aria-label="Gemas"><img src="${A('ic_gem')}" alt=""><span class="v" data-v="gems"></span><span class="plus">+</span></button>
       <button class="btn btn-indigo sqbtn" data-k="${opt.title !== undefined ? 'home' : 'gear'}" aria-label="${opt.title !== undefined ? 'Inicio' : 'Ajustes'}"><img src="${A(opt.title !== undefined ? 'ic_home' : 'ic_gear')}" style="width:62px;height:62px" alt=""></button>`;
     h.addEventListener('click', (e) => { const k = e.target.closest('[data-k]'); if (!k) return; Sfx.play('click');
-      ({ back: () => go(UI.prev && UI.prev !== UI.current && UI.prev !== 'kitchen' ? UI.prev : 'menu'), home: () => go('menu'), me: settings, gear: settings, shop: () => go('tienda', 'packs') })[k.dataset.k](); });
+      ({ back: () => go(UI.prev && UI.prev !== UI.current && UI.prev !== 'kitchen' ? UI.prev : 'menu'), home: () => go('menu'), me: openProfile, gear: settings, shop: () => go('tienda', 'packs') })[k.dataset.k](); });
     screens[scr].el.appendChild(h);
     return () => {
       const q = (k) => h.querySelector(`[data-v="${k}"]`);
@@ -1956,6 +1975,51 @@ window.UI = (function () {
     Sfx.play('click'); openCity(l.city, l);
   });
   window.Screens = { openCity, startLevel };
+  /* ===================== PERFIL ===================== */
+  const CITYN = { tokio: 'Tokio', ny: 'Nueva York', londres: 'Londres', cdmx: 'CDMX' };
+  function pct(x) { return '+' + Math.round(x * 100) + '%'; }
+  function openProfile() {
+    const st = P.s.stats, up = (id) => P.upgLevel(id);
+    const bon = [
+      ['Propinas', SHOP.bonus('tip') + 0.1 * up('sonrisa')],
+      ['Paciencia', SHOP.bonus('pat') + 0.07 * (Math.max(0, up('asientos') - 1) + up('cafetera'))],
+      ['Pago por platillo', SHOP.bonus('price')],
+      ['Experiencia', SHOP.bonus('xp')],
+      ['Cocina más rápida', SHOP.bonus('cook') + 0.1 * Math.max(0, up('estufa') - 1)]
+    ].filter(b => b[1] > 0.001);
+    const plates = 3 + up('carrito') + SHOP.bonus('plate');
+    $('#pf-left').innerHTML = `
+      <div class="pf-me"><img src="${A(SHOP.uniform() || 'avatar')}" alt=""><div><b>${(P.s.alias || 'Sin apodo').replace(/</g, '')}</b><span>Nivel ${P.s.level}</span><span class="xp"><i style="width:${P.s.xp}%"></i></span></div></div>
+      <div class="pf-row"><span><img src="${A('ic_coin')}" alt="">${fmt(P.s.coins)}</span><span><img src="${A('ic_gem')}" alt="">${P.s.gems}</span><span><img src="${A('ic_star')}" alt="">${P.totalStars()}/120</span></div>
+      <div class="pf-h">Récord</div>
+      <div class="pf-stats">
+        <div><b>${fmt(P.chefPoints())}</b>puntos de chef</div><div><b>${st.flights}</b>vuelos</div>
+        <div><b>${fmt(st.served)}</b>platillos servidos</div><div><b>${st.flawless}</b>vuelos perfectos</div>
+        <div><b>${st.dailyWins || 0}</b>retos ganados</div><div><b>${CITIES.filter(c => Levels.cityOpen(c)).length}/4</b>ciudades</div>
+      </div>
+      <div class="pf-h">Bonos activos</div>
+      <div class="pf-bon">${bon.map(b => `<span>${b[0]} <b>${pct(b[1])}</b></span>`).join('')}<span>Platos en barra <b>${plates}</b></span>${up('avion') ? `<span>Tiempo extra <b>+${10 * up('avion')} s</b></span>` : ''}</div>
+      <button class="btn btn-indigo pf-set" onclick="Sfx.play('click');UI.modal('m-profile',false);UI.modal('m-settings')"><img src="${A('ic_gear')}" alt="">Ajustes</button>`;
+    renderCabin(); modal('m-profile');
+  }
+  function renderCabin() {
+    const stg = $('#pf-stage'); stg.querySelector('.pf-bg').src = A('cab_A');
+    stg.querySelector('.pf-att').src = A(SHOP.uniform() || 'att_tray');
+    SHOP.paint($('#pf-deco'));
+    const own = [...SHOP.decor.filter(d => d.show), ...SHOP.style].filter(d => SHOP.owned(d.id));
+    const box = $('#pf-items');
+    if (!own.length) { box.innerHTML = `<div class="pf-empty">Aún no tienes decoraciones para la cabina.<br>Cómpralas con gemas en <b>Tienda → Decoración / Estilo</b>.</div><button class="btn btn-gold" style="height:90px;padding:0 40px;font-size:36px;margin:auto" onclick="UI.modal('m-profile',false);UI.go('tienda','decoracion')">Ir a la tienda</button>`; return; }
+    box.innerHTML = own.map(d => { const on = d.slot ? SHOP.equipped(d.slot) === d.id : SHOP.shown(d.id);
+      return `<button class="pf-it ${on ? 'on' : ''}" data-it="${d.id}"><img src="${A(d.img)}" alt=""><span>${d.name}</span><i>${on ? (d.slot ? 'Puesto' : 'Visible') : (d.slot ? 'Usar' : 'Oculto')}</i></button>`; }).join('');
+  }
+  $('#pf-items').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-it]'); if (!b) return; Sfx.play('click');
+    const d = [...SHOP.decor, ...SHOP.style].find(x => x.id === b.dataset.it);
+    if (d.slot) { P.s.equip = P.s.equip || {}; P.s.equip[d.slot] = P.s.equip[d.slot] === d.id ? null : d.id; }
+    else { P.s.hideDeco = P.s.hideDeco || {}; P.s.hideDeco[d.id] = !P.s.hideDeco[d.id]; }
+    P.save(); renderCabin(); $('#menu-att') && ($('#menu-att').src = A(SHOP.uniform() || 'attendant'));
+  });
+  window.Screens.openProfile = openProfile;
   /* confirmación para gastar gemas */
   function confirmGems(title, img, txt, price, onOk) {
     $('#cf-title').textContent = title; $('#cf-img').src = A(img); $('#cf-txt').textContent = txt;
@@ -2365,7 +2429,12 @@ window.UI = (function () {
     <span style="flex:1"></span>
     <div class="pill"><img src="${A('ic_coin')}" alt=""><span class="v" id="kitchen-coins">0</span></div>
     <div class="pill"><img src="${A('ic_gem')}" alt=""><span class="v" id="kitchen-gems">0</span></div>`;
-  khud.querySelector('.kpause').addEventListener('click', () => { Sfx.play('click'); openPause(); });
+  /* en iPhone el borde de arriba a veces se come el "click": se usa pointerup y un área de toque más grande */
+  const kp = khud.querySelector('.kpause'); let kpT = 0;
+  const doPause = (e) => { e.preventDefault(); e.stopPropagation(); if (Date.now() - kpT < 400) return; kpT = Date.now(); Sfx.play('click'); openPause(); };
+  kp.addEventListener('pointerup', doPause); kp.addEventListener('click', doPause);
+  /* si sales de la app a media partida, se pausa sola */
+  document.addEventListener('visibilitychange', () => { if (document.hidden && UI.current === 'kitchen' && Kitchen.state && !Kitchen.state.over && !Kitchen.state.paused && !document.querySelector('.modal.on')) openPause(); });
   scr.appendChild(khud);
   const galley = el('div', { id: 'galley' }); scr.appendChild(galley);
 
@@ -2513,21 +2582,7 @@ window.UI = (function () {
 
   /* decoraciones y mascota visibles dentro de la cabina */
   const deco = el('div', { class: 'deco' }); scr.insertBefore(deco, att);
-  const DECO_POS = {
-    dc_faroles: [{ left: 250, top: 100, width: 380 }, { left: 1146, top: 100, width: 380, flip: true }],
-    dc_campana: [{ left: 1500, top: 96, width: 96 }],
-    dc_ventana: [{ left: 150, top: 150, width: 150 }],
-    dc_bonsai: [{ left: 948, top: 330, width: 96, z: 3 }],
-    cart: [{ left: 690, top: 300, width: 128, z: 3 }],
-    pet_salchi: [{ left: 560, top: 585, width: 160, z: 14 }]
-  };
-  function buildDeco() {
-    deco.innerHTML = '';
-    const put = (img, list) => list.forEach(pos => deco.appendChild(el('img', { src: A(img), alt: '', style: { left: pos.left + 'px', top: pos.top + 'px', width: pos.width + 'px', zIndex: pos.z || 2, transform: pos.flip ? 'scaleX(-1)' : '' } })));
-    ['dc_ventana', 'dc_bonsai', 'dc_faroles', 'dc_campana'].forEach(id => { if (SHOP.owned(id)) put(id, DECO_POS[id]); });
-    const c = SHOP.equipped('cart'); if (c) put(c, DECO_POS.cart);
-    if (SHOP.owned('pet_salchi')) put('pet_salchi', DECO_POS.pet_salchi);
-  }
+  function buildDeco() { SHOP.paint(deco); }
   let poseT = 0, pose = 'att_tray';
   /* con uniforme comprado se usa ese dibujo en todas las poses */
   const poseImg = (p) => A(SHOP.uniform() || p);

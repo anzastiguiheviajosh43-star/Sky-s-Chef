@@ -108,6 +108,22 @@
   <!-- Abrir cofre -->
   <div class="modal" id="m-chest"><div class="rw-open" id="ch-open" style="display:grid;position:static;width:1776px;height:1168px;background:none"><img alt=""><div class="rw-txt"></div><div class="rw-tap">Toca para continuar</div></div></div>
 
+  <!-- Perfil -->
+  <div class="modal" id="m-profile">
+    <div class="px-panel pf-panel">
+      <div class="mtitle">Mi perfil</div>
+      <button class="btn btn-red xclose" onclick="Sfx.play('click');UI.modal('m-profile',false)" aria-label="Cerrar">✕</button>
+      <div class="pf-grid">
+        <div class="pf-left" id="pf-left"></div>
+        <div class="pf-right">
+          <div class="pf-h">Mi cabina <small>toca para mostrar u ocultar</small></div>
+          <div class="pf-prev"><div class="pf-stage" id="pf-stage"><img class="pf-bg" alt=""><div class="deco" id="pf-deco"></div><img class="pf-att" alt=""></div></div>
+          <div class="pf-items" id="pf-items"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Ajustes -->
   <div class="modal" id="m-settings">
     <div class="px-panel" style="width:820px;padding:90px 70px 60px;display:flex;flex-direction:column;gap:30px">
