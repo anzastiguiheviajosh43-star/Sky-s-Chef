@@ -653,3 +653,14 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 .turb.mini .tri u{position:relative;text-decoration:none;font-family:'Press';font-size:54px;line-height:1;margin-bottom:12px;color:var(--ink)}
 .turb.mini.r .tri u{color:#fff6e4}
 .turb.mini .tsec{display:block;margin-top:6px;padding:2px 14px;background:var(--ink);border-radius:999px;color:#ffe8a8;font-family:'Press';font-size:24px;font-style:normal}
+
+.rec-v2::after,.lg-v2::after{content:'';position:absolute;inset:0 -600px;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(26,18,48,.25),rgba(26,18,48,.7))}
+
+/* novedades */
+.modal .news-panel{width:1240px;padding:100px 64px 50px;display:flex;flex-direction:column;align-items:center;gap:24px}
+.news-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:16px;width:100%}
+.news-list li{font-family:'DotGothic';font-size:32px;line-height:1.3;padding-left:50px;position:relative}
+.news-list li::before{content:'★';position:absolute;left:0;top:0;color:#f0a030;font-size:34px}
+.news-list b{font-family:inherit;color:#c0501a}.news-list u{font-family:inherit;text-decoration:none;background:#ffe08a;padding:0 6px;border-radius:6px}
+.news-q{font-size:40px;font-weight:700;margin-top:6px}
+.news-btns{display:flex;gap:34px}.news-btns .btn{height:120px;padding:0 54px;font-size:46px}

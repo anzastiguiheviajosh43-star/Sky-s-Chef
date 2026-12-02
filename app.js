@@ -1550,7 +1550,7 @@ window.Orders = (function () {
           const free = this.all().filter(o => o.state === 'pensando' && o.t <= 0);
           if (free.length) {
             const o = free[Math.floor(Math.random() * free.length)];
-            o.state = 'pendiente'; o.recipe = cfg.menu[Math.floor(Math.random() * cfg.menu.length)]; o.pat = 100;
+            o.state = 'pendiente'; o.recipe = cfg.menu[Math.floor(Math.random() * cfg.menu.length)]; o.pat = 100; o.at = (Orders.seq = (Orders.seq || 0) + 1);
             /* pasajero VIP: paga doble pero se desespera más rápido (desde el vuelo 3) */
             o.vip = (cfg.num || 3) >= 3 && Math.random() < 0.10 + 0.04 * Player.upgLevel('vip');
             if (o.vip) this.newVip = o;
@@ -1723,22 +1723,33 @@ window.Kitchen = (function () {
       }
       sync(); emit('tick', st);
     },
+    /* modo de entrega: 'auto' = al tocar el plato va con quien lo pidió primero; 'manual' = tocas el plato y luego al pasajero (o lo arrastras) */
     plate(i) {
-      const p = st.plates[i];
-      if (p.dish) {
-        const o = Orders.aisles[st.aisle].filter(x => Orders.ACTIVE.includes(x.state) && x.recipe === p.dish).sort((a, b) => a.pat - b.pat)[0];
-        if (o) return serve(o, i);
-        st.sel = i; emit('event', { msg: 'Nadie pidió ' + RecipesData.get(p.dish).name.toLowerCase() + ' en este pasillo' });
+      const p = st.plates[i], manual = Player.s.serveMode === 'manual';
+      if (p.dish && !manual) {
+        const want = Orders.all().filter(x => Orders.ACTIVE.includes(x.state) && x.recipe === p.dish);
+        const o = want.filter(x => x.aisle === st.aisle).sort((a, b) => (a.at || 0) - (b.at || 0))[0] || want.sort((a, b) => (a.at || 0) - (b.at || 0))[0];
+        if (o) { if (o.aisle !== st.aisle) emit('event', { msg: 'Entregado en el pasillo ' + (o.aisle + 1) }); return serve(o, i); }
+        st.sel = i; emit('event', { msg: 'Nadie pidió ' + RecipesData.get(p.dish).name.toLowerCase() });
+      } else if (p.dish && manual) {
+        st.sel = st.sel === i ? -1 : i;
+        if (st.sel === i) emit('event', { msg: 'Ahora toca al pasajero', hint: true });
       } else st.sel = st.sel === i ? -1 : i;
       Sfx.play('click'); emit('tick', st);
     },
     bubble(aisle, idx) {
       const o = Orders.aisles[aisle][idx];
       if (!Orders.ACTIVE.includes(o.state)) return;
-      let i = st.sel >= 0 && st.plates[st.sel].dish === o.recipe ? st.sel : st.plates.findIndex(p => p.dish === o.recipe);
+      const manual = Player.s.serveMode === 'manual', sp = st.sel >= 0 ? st.plates[st.sel] : null;
+      if (manual) {
+        if (!sp || !sp.dish) { Sfx.play('buzz'); return emit('event', { msg: 'Primero toca un plato listo' }); }
+        if (sp.dish !== o.recipe) { Sfx.play('buzz'); return emit('event', { msg: 'Pidió ' + RecipesData.get(o.recipe).name.toLowerCase() }); }
+        return serve(o, st.sel);
+      }
+      let i = sp && sp.dish === o.recipe ? st.sel : st.plates.findIndex(p => p.dish === o.recipe);
       if (i >= 0) return serve(o, i);
       Sfx.play('buzz');
-      emit('event', { msg: st.sel >= 0 && st.plates[st.sel].dish ? 'Pidió ' + RecipesData.get(o.recipe).name.toLowerCase() : 'Prepara ' + RecipesData.get(o.recipe).name.toLowerCase() + ' primero' });
+      emit('event', { msg: sp && sp.dish ? 'Pidió ' + RecipesData.get(o.recipe).name.toLowerCase() : 'Prepara ' + RecipesData.get(o.recipe).name.toLowerCase() + ' primero' });
     },
     /* entrega manual: arrastraste el plato i hasta un pasajero */
     serveTo(i, aisle, idx) {
@@ -2233,7 +2244,11 @@ window.UI = (function () {
       q('coins').textContent = fmt(P.s.coins); q('gems').textContent = P.s.gems;
     };
   }
-  const menu = register('menu', 'bg_menu', () => { menuHud(); $('#menu-alert').style.display = P.dailyAvailable() ? 'grid' : 'none'; $('#menu-att').src = A(SHOP.uniform() || 'attendant'); const b = Daily.best(); $('#menu-daily-sub').textContent = b.won ? '✓ Completado · ' + fmt(b.best) : 'Premio: ' + Daily.REWARD.gems + ' gemas'; dailyBtn.classList.toggle('done', b.won); menuBadge(); });
+  const menu = register('menu', 'bg_menu', () => { menuHud(); $('#menu-alert').style.display = P.dailyAvailable() ? 'grid' : 'none'; $('#menu-att').src = A(SHOP.uniform() || 'attendant'); const b = Daily.best(); $('#menu-daily-sub').textContent = b.won ? '✓ Completado · ' + fmt(b.best) : 'Premio: ' + Daily.REWARD.gems + ' gemas'; dailyBtn.classList.toggle('done', b.won); menuBadge();
+    /* novedades de la actualización (una vez) */
+    if (!P.s.news24 && !document.querySelector('.modal.on')) { setTimeout(() => modal('m-news'), 400); }
+  });
+  $('#m-news').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; P.s.news24 = true; Settings.mode(b.dataset.m); modal('m-news', false); toast(b.dataset.m === 'manual' ? 'Modo manual ✋' : 'Modo automático 👆'); });
   const menuHud = chud('menu', {});
   menu.appendChild(el('img', { id: 'menu-att', src: A('attendant'), alt: 'Azafata chef', style: { position: 'absolute', left: '70px', top: '300px', height: '860px', width: 'auto', zIndex: 2 } }));
   menu.appendChild(el('img', { src: A('logo'), alt: "Sky's Chef", style: { position: 'absolute', left: '640px', top: '110px', width: '540px', height: '540px', zIndex: 2, filter: 'drop-shadow(0 14px 0 rgba(26,18,48,.7))' } }));
@@ -2397,8 +2412,11 @@ window.UI = (function () {
     const api = { sec, body, rib, hud, city: 'tokio',
       layout() {
         const c = CITIES.find(x => x.id === P.s.lastCity) ? P.s.lastCity : 'tokio'; api.city = c;
-        const g = PANEL[c]; screens[name].bg = 'panel_' + c;
-        UI.setBg(sec, 'panel_' + c);
+        const g = PANEL[c];
+        /* recetas y logros usan la cabina de la ciudad (sin pergamino) con un velo oscuro */
+        const clean = sec.classList.contains('rec-v2') || sec.classList.contains('lg-v2');
+        const bgn = clean ? (CABINS[c] || CABINS.tokio)[0] : 'panel_' + c;
+        screens[name].bg = bgn; UI.setBg(sec, bgn);
         Object.assign(rib.style, { left: (g.rib[0] - g.rib[2] / 2) + 'px', top: (g.rib[1] - 40) + 'px', width: g.rib[2] + 'px', fontSize: Math.min(58, Math.floor(g.rib[2] * 1.45 / title.length)) + 'px' });
         const s = Math.min(g.box[2] / DW, g.box[3] / DH);
         Object.assign(body.style, { left: (g.box[0] + (g.box[2] - DW * s) / 2) + 'px', top: (g.box[1] + (g.box[3] - DH * s) / 2) + 'px', transform: `scale(${s})` });
@@ -2775,14 +2793,20 @@ window.UI = (function () {
 
   /* ===================== AJUSTES ===================== */
   window.Settings = {
+    mode(v) {
+      P.s.serveMode = v || (P.s.serveMode === 'manual' ? 'auto' : 'manual'); P.save(); Sfx.play('click');
+      Settings.paintMode(); if (!v) toast(P.s.serveMode === 'manual' ? 'Manual: toca el plato y luego al pasajero' : 'Automática: el plato va con quien lo pidió primero', 2000);
+    },
+    paintMode() { const b = $('#set-mode'); if (b) b.textContent = 'Entrega: ' + (P.s.serveMode === 'manual' ? 'Manual ✋' : 'Automática 👆'); },
     sound() { P.s.sound = !P.s.sound; Sfx.set(P.s.sound); Music.set(P.s.sound); P.save(); $('#set-sound').textContent = 'Sonido: ' + (P.s.sound ? 'Sí' : 'No'); },
     reset(btn) {
       btn = btn || document.getElementById('set-reset');
       if (!btn.dataset.armed) { btn.dataset.armed = 1; btn.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'Reiniciar progreso'; }, 3000); return; }
       delete btn.dataset.armed; btn.textContent = 'Reiniciar progreso';
-      P.reset(); modal('m-settings', false); go('menu'); toast('Progreso reiniciado');
+      P.reset(); Settings.paintMode(); modal('m-settings', false); go('menu'); toast('Progreso reiniciado');
     }
   };
+  Settings.paintMode();
   $('#city-go').addEventListener('click', () => { Sfx.play('click'); startLevel(cityLevel); });
 })();
 
@@ -3009,7 +3033,7 @@ window.UI = (function () {
       const bubble = o.state === 'pensando' ? '' : `<span class="bubble ${seat.side} ${o.state} ${active && o.pat < 30 ? 'urgent' : ''} ${o.vip && active ? 'vip' : ''}" style="left:${bx}px;top:${by}px;width:${bs}px;height:${bs}px;z-index:${20 + z}">
           <span class="pbar"><i style="height:${active ? Math.max(0, o.pat) : 0}%;background:${pc}"></i></span>
           <span class="bb">${o.vip && active ? `<img class="crown" src="${A('ic_crown')}" alt=""><i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i>` : ''}${body}${tag ? `<span class="state">${tag}</span>` : ''}</span></span>`;
-      return `<button class="pax ${o.state} ${drag && drag.moved && active && o.recipe === drag.dish ? 'want' : ''}" data-act="bubble" data-a="${s.aisle}" data-i="${i}" data-r="${active && o.recipe ? o.recipe : ''}" aria-label="${P.name}${o.recipe && active ? ': quiere ' + RecipesData.get(o.recipe).name : ''}">
+      return `<button class="pax ${o.state} ${active && ((drag && drag.moved && o.recipe === drag.dish) || (Player.s.serveMode === 'manual' && s.sel >= 0 && s.plates[s.sel] && s.plates[s.sel].dish === o.recipe)) ? 'want' : ''}" data-act="bubble" data-a="${s.aisle}" data-i="${i}" data-r="${active && o.recipe ? o.recipe : ''}" aria-label="${P.name}${o.recipe && active ? ': quiere ' + RecipesData.get(o.recipe).name : ''}">
         <img src="${A(sprite)}" alt="" style="left:${Math.round(x)}px;top:${Math.round(top)}px;width:${w}px;height:${h}px;z-index:${5 + z};${seat.side === 'R' ? 'scale:-1 1' : ''}">${bubble}</button>`;
     }).join('');
     // pasillos
@@ -3129,4 +3153,4 @@ window.addEventListener('DOMContentLoaded', () => {
   if (document.fonts) document.fonts.ready.then(() => UI.fitAll());
 });
 
-(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.3.1';})();
+(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.4.0';})();

@@ -64,10 +64,10 @@
     <div class="px-panel" style="width:1600px;padding:84px 50px 40px">
       <div class="mtitle">¡Listos para despegar!</div>
       <div class="in-grid">
-        <div class="in-card"><div class="in-ic">👆</div><h3>Modo automático</h3><p><b>Toca</b> el plato listo y se lo damos al primer pasajero que lo pidió.</p></div>
-        <div class="in-card"><div class="in-ic">✋</div><h3>Modo manual</h3><p><b>Arrastra</b> el plato hasta el pasajero que tú elijas. Los que lo pidieron brillan en verde.</p></div>
+        <div class="in-card"><div class="in-ic">👆</div><h3>Automático</h3><p><b>Toca</b> el plato listo y se va solo con el pasajero que lo <b>pidió primero</b>.</p></div>
+        <div class="in-card"><div class="in-ic">✋</div><h3>Manual</h3><p><b>Toca</b> el plato y luego <b>toca al pasajero</b>, o <b>arrástralo</b> hasta él. Los que lo pidieron brillan en verde.</p></div>
         <div class="in-card"><div class="in-ic"><img src="" data-ic="ic_book" alt=""></div><h3>Recetario</h3><p>Toca el botón <b>Recetas</b> de la barra para ver qué lleva cada platillo. Cuando llegue uno <b>nuevo</b>, se abre solo.</p></div>
-        <div class="in-card"><div class="in-ic"><img src="" data-ic="ic_gear" alt=""></div><h3>Instrucciones</h3><p>En <b>Ajustes → Cómo jugar</b> puedes repasar todo cuando quieras.</p></div>
+        <div class="in-card"><div class="in-ic"><img src="" data-ic="ic_gear" alt=""></div><h3>Cambia el modo</h3><p>En <b>Ajustes → Entrega</b> eliges automático o manual. Ahí mismo está <b>Cómo jugar</b>.</p></div>
       </div>
       <div style="text-align:center;margin-top:28px"><button class="btn btn-gold" id="in-go" style="height:110px;padding:0 90px;font-size:56px">¡Entendido! ▶</button></div>
     </div>
@@ -90,6 +90,19 @@
       <div class="mtitle" id="tip-title"></div>
       <div class="tip-row"><div class="tip-art" id="tip-art"></div><ul id="tip-list"></ul></div>
       <button class="btn btn-gold" id="tip-go" style="height:110px;padding:0 70px;font-size:46px">¡Entendido!</button>
+    </div>
+  </div>
+  <div class="modal" id="m-news">
+    <div class="px-panel news-panel">
+      <div class="mtitle">¡Novedades!</div>
+      <ul class="news-list">
+        <li><b>Dos formas de entregar:</b> <u>Automática</u>: tocas el plato y va con quien lo pidió primero. <u>Manual</u>: tocas el plato y luego al pasajero (o lo arrastras). Cámbialo cuando quieras en <b>Ajustes → Entrega</b>.</li>
+        <li><b>Pasajeros VIP</b> con burbuja dorada: pagan doble.</li>
+        <li><b>Turbulencias</b> amarillas y rojas: ¡cuida tus platos!</li>
+        <li><b>Logros de la semana</b> que cambian cada lunes, y nuevas <b>mejoras de Vuelo</b>.</li>
+      </ul>
+      <div class="news-q">¿Cómo quieres entregar?</div>
+      <div class="news-btns"><button class="btn btn-gold" data-m="auto">👆 Automática</button><button class="btn btn-indigo" data-m="manual">✋ Manual</button></div>
     </div>
   </div>
   <div class="modal" id="m-revive">
@@ -141,6 +154,7 @@
     <div class="px-panel" style="width:820px;padding:90px 70px 60px;display:flex;flex-direction:column;gap:30px">
       <div class="mtitle">Ajustes</div>
       <button class="btn btn-red xclose" onclick="Sfx.play('click');UI.modal('m-settings',false)" aria-label="Cerrar">✕</button>
+      <button class="btn btn-cream" id="set-mode" style="height:120px;font-size:42px" onclick="Settings.mode()">Entrega: Automática</button>
       <button class="btn btn-gold" id="set-sound" style="height:120px;font-size:56px" onclick="Settings.sound()">Sonido: Sí</button>
       <button class="btn btn-cream" style="height:120px;font-size:56px" onclick="Sfx.play('click');UI.modal('m-settings',false);UI.modal('m-help')">Cómo jugar</button>
       <button class="btn btn-cream" style="height:120px;font-size:56px" onclick="Sfx.play('click');UI.modal('m-settings',false);UI.modal('m-intro')">Modos de juego</button>
