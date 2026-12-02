@@ -1439,6 +1439,13 @@ window.Player = (function () {
       { id: 'memoria', name: 'Buena Memoria', img: 'ic_book', desc: '2 ⭐ aunque se enoje 1 pasajero más, por nivel', base: 1600, max: 3 },
       { id: 'combo', name: 'Ritmo de Cocina', img: 'ic_clock', desc: 'El combo dura +1 s más entre entregas, por nivel', base: 1400, max: 4 },
       { id: 'vip', name: 'Imán de VIPs', img: 'ic_trophy', desc: '+4% de pasajeros VIP (pagan doble), por nivel', base: 1800, max: 5 }
+    ],
+    vuelo: [
+      { id: 'cinturon', name: 'Cinturones', img: 'up_asiento', desc: 'Turbulencia: −12% desesperación', base: 1600, max: 4 },
+      { id: 'charola', name: 'Charola Firme', img: 'st_plato', desc: '−20% de que se caiga algo', base: 1700, max: 3 },
+      { id: 'manejo', name: 'Piloto Experto', img: 'plane', desc: '“¡Buen manejo!” paga +30%', base: 1400, max: 4 },
+      { id: 'alfombra', name: 'Alfombra Roja', img: 'ic_crown', desc: 'VIP 10% más pacientes', base: 1900, max: 3 },
+      { id: 'combo2', name: 'Combo Dorado', img: 'ic_coin', desc: 'Combo paga hasta +25% más', base: 2200, max: 2 }
     ]
   };
   const seedStars = (arr) => arr;
@@ -1446,7 +1453,7 @@ window.Player = (function () {
   const DEFAULT = {
     level: 1, xp: 0, coins: 300, gems: 20,
     stars: {},
-    upg: { combo: 0, vip: 0, estufa: 0, cafetera: 0, horno: 0, fideos: 0, pescado: 0, res: 0, asientos: 0, carrito: 0, avion: 0, sonrisa: 0, reflejos: 0, memoria: 0 },
+    upg: { combo: 0, vip: 0, cinturon: 0, charola: 0, manejo: 0, alfombra: 0, combo2: 0, estufa: 0, cafetera: 0, horno: 0, fideos: 0, pescado: 0, res: 0, asientos: 0, carrito: 0, avion: 0, sonrisa: 0, reflejos: 0, memoria: 0 },
     owned: { ramen: true, sushi: true, onigiri: true, burger: true, tonkatsu: true, okonomiyaki: true },
     decor: {},
     daily: { day: 1, claimedDay: 0, lastClaim: null },
@@ -1531,7 +1538,7 @@ window.Orders = (function () {
           o.t -= dt;
           if (o.t <= 0 && o.state !== 'pensando') { o.state = 'pensando'; o.recipe = null; o.pat = 100; o.t = rnd(2, 6); }
         } else {
-          o.pat -= dt * 100 / cfg.patience * (o.vip ? 1.35 : 1) * (cfg.turb || 1);
+          o.pat -= dt * 100 / cfg.patience * (o.vip ? 1.35 * (cfg.vipSlow || 1) : 1) * (cfg.turb || 1);
           if (o.pat <= 0) { o.state = 'enojado'; o.t = 1.4; lost++; }
         }
       }
@@ -1581,7 +1588,7 @@ window.Kitchen = (function () {
     return {
       aisles: L.aisles, menu: L.menu, spawnEvery: L.spawnEvery, num: L.daily ? 8 : L.num,
       /* turbulencia: amarilla x1.5, roja x2 de desesperación */
-      turb: st && st.tb ? (st.tb.kind === 'r' ? 2 : 1.5) : 1,
+      turb: st && st.tb ? 1 + ((st.tb.kind === 'r' ? 1 : 0.5) * (1 - 0.12 * up('cinturon'))) : 1, vipSlow: 1 - 0.1 * up('alfombra'),
       patience: L.patience * (1 + 0.07 * (up('asientos') - 1 + up('cafetera')) + SHOP.bonus('pat'))
     };
   }
@@ -1627,18 +1634,26 @@ window.Kitchen = (function () {
       }
     }
     const tb = st.tb; if (!tb) return;
-    /* turbulencia roja: un plato listo puede caerse (65%, máximo uno) */
+    /* turbulencia roja: al azar se cae un plato listo o 1-2 ingredientes de un plato a medias (máximo una vez) */
     if (tb.dropAt && st.el >= tb.dropAt) {
       tb.dropAt = 0;
       const full = st.plates.map((p, i) => p.dish ? i : -1).filter(i => i >= 0);
-      if (full.length && Math.random() < 0.65) {
-        const i = full[Math.floor(Math.random() * full.length)];
-        st.plates[i] = { parts: [], dish: null }; if (st.sel === i) st.sel = -1;
-        Sfx.play('buzz'); emit('event', { turb: 'drop', i, msg: '¡Se cayó un plato con la turbulencia!' }); sync();
+      const part = st.plates.map((p, i) => !p.dish && p.parts.length ? i : -1).filter(i => i >= 0);
+      const pick = (a) => a[Math.floor(Math.random() * a.length)];
+      if ((full.length || part.length) && Math.random() < 0.7 * (1 - 0.2 * up('charola'))) {
+        const kind = !part.length ? 'dish' : !full.length ? 'parts' : (Math.random() < 0.5 ? 'dish' : 'parts');
+        let i, msg;
+        if (kind === 'dish') { i = pick(full); st.plates[i] = { parts: [], dish: null }; if (st.sel === i) st.sel = -1; msg = '¡Se cayó un plato listo!'; }
+        else {
+          i = pick(part); const p = st.plates[i], n = Math.min(p.parts.length, Math.random() < 0.5 ? 1 : 2);
+          const lost = p.parts.splice(p.parts.length - n, n);
+          msg = n === 1 ? '¡Se cayó ' + INGREDIENTS[lost[0]].name.toLowerCase() + ' del plato!' : '¡Se cayeron 2 ingredientes del plato!';
+        }
+        Sfx.play('buzz'); emit('event', { turb: 'drop', i, msg }); sync();
       }
     }
     if (st.el >= tb.end) {
-      const ok = st.lost === tb.lost0, bonus = ok ? (tb.kind === 'r' ? 80 : 40) : 0;
+      const ok = st.lost === tb.lost0, bonus = ok ? Math.round((tb.kind === 'r' ? 80 : 40) * (1 + 0.3 * up('manejo'))) : 0;
       if (ok) st.coins += bonus;
       st.tb = null; emit('event', { turb: 'end', kind: tb.kind, ok, bonus });
     }
@@ -1753,8 +1768,8 @@ window.Kitchen = (function () {
     st.plates[i] = { parts: [], dish: null }; if (st.sel === i) st.sel = -1;
     /* combo: entregas seguidas (menos de 6 s entre una y otra) suben el multiplicador hasta x2 */
     const now = performance.now() / 1000, win = 6 + up('combo');
-    st.combo = (st.lastServe && now - st.lastServe < win) ? Math.min(10, (st.combo || 1) + 1) : 1; st.lastServe = now;
-    const mult = (1 + Math.min(1, (st.combo - 1) * 0.1)) * (o.vip ? 2 : 1);
+    st.combo = (st.lastServe && now - st.lastServe < win) ? Math.min(11 + 3 * up('combo2'), (st.combo || 1) + 1) : 1; st.lastServe = now;
+    const mult = (1 + Math.min(1 + 0.25 * up('combo2'), (st.combo - 1) * 0.1)) * (o.vip ? 2 : 1);
     gain = Math.round(gain * mult);
     Orders.deliver(o); st.served++; st.coins += gain; st.score += gain * 6 + Math.round(o.pat) * 3;
     Player.s.stats.served++;
@@ -2581,8 +2596,8 @@ window.UI = (function () {
   mej.appendChild(el('div', { class: 'patch', id: 'mejoras-coins', style: { left: '1235px', top: '30px', width: '118px', height: '62px', background: '#281b42', fontSize: '30px' }, class: 'patch num', 'data-base': 30 }));
   mej.appendChild(el('div', { class: 'patch', id: 'mejoras-gems', style: { left: '1497px', top: '30px', width: '66px', height: '62px', background: '#281b42', fontSize: '30px' }, class: 'patch num', 'data-base': 30 }));
   hot('mejoras', 'home', () => go(UI.prev === 'pausa' ? 'mapa' : 'menu'), { x: 1645, y: 18, w: 104, h: 90 });
-  const TABICON = { cocina: 'up_estufa', ingredientes: 'ing_huevo', aeronave: 'plane', habilidades: 'ic_star' };
-  const TABNAME = { cocina: 'Cocina', ingredientes: 'Despensa', aeronave: 'Aeronave', habilidades: 'Habilidades' };
+  const TABICON = { cocina: 'up_estufa', ingredientes: 'ing_huevo', aeronave: 'plane', habilidades: 'ic_star', vuelo: 'ic_crown' };
+  const TABNAME = { cocina: 'Cocina', ingredientes: 'Despensa', aeronave: 'Aeronave', habilidades: 'Habilidades', vuelo: 'Vuelo' };
   const tv = el('div', { class: 'tabs-v px-dark' }); mej.appendChild(tv);
   Object.keys(TABNAME).forEach(k => {
     const b = el('button', { class: 'tab', 'data-t': k }, `<img src="${A(TABICON[k])}" alt="">${TABNAME[k]}`);
@@ -2689,7 +2704,7 @@ window.UI = (function () {
       });
       scards.style.gridTemplateColumns = 'repeat(6,minmax(0,1fr))'; scards.style.gridTemplateRows = ''; scards.classList.add('dense', 'scroll');
     } else if (shopTab === 'mejoras') {
-      const SEC = { cocina: 'Cocina', aeronave: 'Avión', habilidades: 'Habilidades', ingredientes: 'Despensa' };
+      const SEC = { cocina: 'Cocina', aeronave: 'Avión', habilidades: 'Habilidades', ingredientes: 'Despensa', vuelo: 'Vuelo' };
       cards = Object.keys(SEC).map(k => `<div class="shop-sec">${SEC[k]}</div>` + P.UPGRADES[k].map(upgCard).join(''));
       scards.style.gridTemplateColumns = 'repeat(3,1fr)'; scards.style.gridTemplateRows = ''; scards.classList.add('dense', 'scroll');
     } else if (shopTab === 'decoracion') {
@@ -3031,7 +3046,7 @@ window.UI = (function () {
       'Las estaciones siguen cocinando: buen momento para adelantar comida.', 'Si nadie se enoja, ganas <b>+40 monedas</b> de “¡Buen manejo!”.'] },
     r: { t: '¡Turbulencia roja!', art: () => '⚠️', li: [
       'Es <b>fuerte</b>: la cabina se sacude 8 segundos.', 'Los pasajeros se desesperan <b>el doble</b> de rápido.',
-      'Un plato <b>ya listo</b> se puede caer: entrégalos rápido.', 'Si nadie se enoja, ganas <b>+80 monedas</b> de “¡Buen manejo!”.'] }
+      'Se puede caer un plato <b>ya listo</b> o 1-2 <b>ingredientes</b> de un plato a medias.', 'Si nadie se enoja, ganas <b>+80 monedas</b> de “¡Buen manejo!”.'] }
   };
   let tipOpen = false;
   function firstTip(k) {
@@ -3100,3 +3115,5 @@ window.addEventListener('DOMContentLoaded', () => {
   UI.go('menu');
   if (document.fonts) document.fonts.ready.then(() => UI.fitAll());
 });
+
+(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.3.0';})();

@@ -145,6 +145,7 @@
       <button class="btn btn-cream" style="height:120px;font-size:56px" onclick="Sfx.play('click');UI.modal('m-settings',false);UI.modal('m-help')">Cómo jugar</button>
       <button class="btn btn-cream" style="height:120px;font-size:56px" onclick="Sfx.play('click');UI.modal('m-settings',false);UI.modal('m-intro')">Modos de juego</button>
       <button class="btn btn-indigo" id="set-reset" style="height:120px;font-size:50px" onclick="Settings.reset(this)">Reiniciar progreso</button>
+      <div style="text-align:center;font-family:'DotGothic';font-size:30px;opacity:.7">Versión <span id="app-ver">dev</span></div>
     </div>
   </div>
 
@@ -173,6 +174,8 @@
 <script src="firebase-firestore-compat.js"></script>
 <script src="img.js"></script>
 <script src="app.js"></script>
-<script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
+navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(had&&!rl){rl=true;location.reload();} });
+addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));}</script>
 </body>
 </html>

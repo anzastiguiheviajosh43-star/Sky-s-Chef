@@ -631,3 +631,4 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 .lg-row.ready{background:linear-gradient(#fff4b8,#ffd35c);animation:pulse .8s steps(2) infinite}
 .lg-row.gold{border-color:#8a4a10;background:linear-gradient(#ffeaa0,#f6c860)}
 .lg-row.hard .lg-t::after{content:' ★';color:#c0501a}
+.card .art{min-height:96px}.card .art img{height:84%;width:auto;max-width:90%;object-fit:contain;image-rendering:pixelated;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
