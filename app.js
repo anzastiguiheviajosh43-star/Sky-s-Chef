@@ -1472,7 +1472,7 @@ window.Player = (function () {
     buyUpgrade(u) {
       const lv = api.upgLevel(u.id); if (lv >= u.max) return 'max';
       if (!api.spend(api.upgCost(u))) return 'coins';
-      s.upg[u.id] = lv + 1; save(); return 'ok';
+      s.upg[u.id] = lv + 1; window.ACHV && ACHV.add('upg'); save(); return 'ok';
     },
     cityStars(id) { return (s.stars[id] || []).reduce((a, b) => a + b, 0); },
     levelStars(l) { return (s.stars[l.city] || [])[l.num - 1] || 0; },
@@ -1785,6 +1785,156 @@ window.Kitchen = (function () {
   };
 })();
 
+/* ==== js/data/achievements.js ==== */
+/* Logros: retos de la semana (cambian cada lunes y se repiten) + logros fijos difíciles con premios grandes */
+window.ACHV = (function () {
+  const P = () => Player.s;
+  /* contadores que ya lleva la cocina en Player.s.stats (no se duplican en el total) */
+  const NATIVE = ['served', 'flights', 'flawless', 'expertWins', 'dailyWins'];
+
+  /* ---------- semana ---------- */
+  function weekId(d = new Date()) {
+    const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const day = (t.getDay() + 6) % 7; t.setDate(t.getDate() - day + 3);
+    const y = t.getFullYear(), f = new Date(y, 0, 4);
+    return y + '-W' + String(1 + Math.round(((t - f) / 864e5 - 3 + ((f.getDay() + 6) % 7)) / 7)).padStart(2, '0');
+  }
+  function daysLeft() { const d = new Date(); return 7 - ((d.getDay() + 6) % 7); }
+  function rng(seed) { let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  /* plantillas semanales: n = [fácil, medio, difícil]; premio crece con el nivel */
+  const POOL = [
+    { k: 'served', t: 'Cocina sin parar', d: n => `Sirve ${n} platillos`, n: [60, 110, 170], c: [600, 1100, 1800] },
+    { k: 'wins', t: 'Aterrizajes', d: n => `Gana ${n} vuelos`, n: [6, 10, 15], c: [700, 1200, 1900] },
+    { k: 'three', t: 'Puras estrellas', d: n => `Gana ${n} vuelos con 3 ⭐`, n: [4, 7, 10], c: [800, 1400, 2200] },
+    { k: 'flawless', t: 'Cero quejas', d: n => `${n} vuelos sin pasajeros enojados`, n: [3, 5, 8], c: [800, 1300, 2100] },
+    { k: 'vip', t: 'Alfombra roja', d: n => `Atiende ${n} pasajeros VIP`, n: [8, 15, 25], c: [700, 1200, 2000], g: 3 },
+    { k: 'maxCombo', max: true, t: 'Ritmo de fuego', d: n => `Haz un combo de x${n}`, n: [4, 6, 8], c: [500, 1000, 1800] },
+    { k: 'turbOk', t: 'Manos firmes', d: n => `Pasa ${n} turbulencias sin quejas`, n: [2, 4, 6], c: [700, 1200, 1800], min: 6 },
+    { k: 'turbRed', t: 'Tormenta roja', d: n => `Pasa ${n} turbulencias rojas sin quejas`, n: [1, 2, 4], c: [900, 1500, 2400], g: 5, min: 11 },
+    { k: 'coins', t: 'Caja registradora', d: n => `Gana ${Player.fmt(n)} monedas en vuelos`, n: [4000, 8000, 14000], c: [600, 1100, 1800] },
+    { k: 'daily', t: 'Retador', d: n => `Juega ${n} retos diarios`, n: [2, 4, 6], c: [500, 900, 1500], g: 4 },
+    { k: 'big', t: 'Cabina llena', d: n => `Gana ${n} vuelos con 3 o más pasillos`, n: [3, 6, 10], c: [800, 1400, 2200], min: 9 },
+    { k: 'fast', t: 'Vuelo exprés', d: n => `Gana ${n} vuelos con 30 s o más de sobra`, n: [2, 4, 6], c: [700, 1200, 2000] },
+    { k: 'chests', t: 'Cazatesoros', d: n => `Abre ${n} cofres`, n: [1, 2, 4], c: [600, 1000, 1600] },
+    { k: 'upg', t: 'Taller de cocina', d: n => `Compra ${n} mejoras`, n: [2, 4, 6], c: [500, 900, 1400] },
+    { k: 'streak', max: true, t: 'Racha ganadora', d: n => `Gana ${n} vuelos seguidos`, n: [3, 5, 8], c: [700, 1300, 2100] },
+    { k: 'city', t: 'Escala en {city}', d: n => `Sirve ${n} platillos en {city}`, n: [25, 45, 70], c: [600, 1100, 1800] },
+    { k: 'dish', t: 'Especialidad: {dish}', d: n => `Sirve ${n} de {dish}`, n: [10, 18, 28], c: [500, 900, 1500] },
+    { k: 'dish', t: 'Antojo de {dish}', d: n => `Sirve ${n} de {dish}`, n: [10, 18, 28], c: [500, 900, 1500] }
+  ];
+  const WEEK_N = 7;
+  function openCities() { return CITIES.filter(c => Levels.cityOpen(c)); }
+  function maxLevelNum() { let m = 1; CITIES.forEach(c => (P().stars[c.id] || []).forEach((s, i) => { if (s) m = Math.max(m, i + 2); })); return m; }
+  function makeWeek(id) {
+    const r = rng(id + '|' + (P().alias || 'chef')), cities = openCities(), top = maxLevelNum();
+    /* dificultad según tu avance: con más estrellas, retos más altos */
+    const stars = Player.totalStars(), tier = stars >= 150 ? 2 : stars >= 50 ? 1 : 0;
+    const pool = POOL.filter(t => !t.min || top >= t.min).map(t => [r(), t]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const list = [], used = new Set();
+    for (const t of pool) {
+      if (list.length >= WEEK_N) break;
+      const key = t.t; if (used.has(key)) continue; used.add(key);
+      const lv = Math.min(2, tier + (r() < 0.3 ? 1 : 0));
+      const it = { id: 'w' + list.length, k: t.k, max: !!t.max, n: t.n[lv], c: t.c[lv], g: (t.g || 0) + lv * 2 + 2, t: t.t, d: t.d(t.n[lv]) };
+      if (t.k === 'city') { const c = cities[Math.floor(r() * cities.length)]; it.k = 'c:' + c.id; it.t = it.t.replace('{city}', c.name); it.d = it.d.replace('{city}', c.name); it.city = c.id; }
+      if (t.k === 'dish') {
+        const menu = RECIPES.filter(x => cities.some(c => (x.mx ? 'cdmx' : x.city || 'tokio') === c.id));
+        const d = menu[Math.floor(r() * menu.length)]; if (list.some(x => x.k === 'r:' + d.id)) continue;
+        it.k = 'r:' + d.id; it.t = it.t.replace('{dish}', d.name); it.d = it.d.replace('{dish}', d.name.toLowerCase()); it.dish = d.id;
+      }
+      list.push(it);
+    }
+    return { id, list, c: {}, claimed: {} };
+  }
+  function week() {
+    const id = weekId();
+    if (!P().week || P().week.id !== id) { P().week = makeWeek(id); Player.save(); }
+    return P().week;
+  }
+
+  /* ---------- fijos (difíciles, premios grandes) ---------- */
+  const S = (k) => (P().stats || {})[k] || 0;
+  const cityStars = (id) => Player.cityStars(id);
+  const FIXED = () => [
+    { id: 'a0', t: 'Primer Vuelo', d: 'Completa 10 vuelos', cur: S('flights'), n: 10, c: 50, g: 0 },
+    { id: 'a2', t: '100 Pedidos', d: 'Sirve 100 platillos', cur: S('served'), n: 100, c: 200, g: 0 },
+    { id: 'a3', t: 'Sin Quejas', d: '5 vuelos sin pasajeros enojados', cur: S('flawless'), n: 5, c: 150, g: 0 },
+    { id: 'a1', t: 'Chef del Mundo', d: 'Junta 60 ⭐ en total', cur: Player.totalStars(), n: 60, c: 300, g: 5 },
+    { id: 'f_world', t: 'Vuelta al mundo', d: 'Abre las 9 ciudades', cur: openCities().length, n: 9, c: 8000, g: 40, hard: 1 },
+    { id: 'f_city3', t: 'Ciudad perfecta', d: 'Saca 3 ⭐ en los 20 vuelos de una ciudad', cur: Math.max(0, ...CITIES.map(c => cityStars(c.id))), n: 60, c: 5000, g: 30, hard: 1 },
+    { id: 'f_allstars', t: 'Constelación', d: 'Saca 3 ⭐ en TODOS los vuelos (540 ⭐)', cur: Player.totalStars(), n: CITIES.length * 60, c: 50000, g: 200, hard: 1 },
+    { id: 'f_served', t: 'Leyenda de la cocina', d: 'Sirve 5,000 platillos', cur: S('served'), n: 5000, c: 15000, g: 60, hard: 1 },
+    { id: 'f_flights', t: 'Piloto incansable', d: 'Completa 500 vuelos', cur: S('flights'), n: 500, c: 12000, g: 50, hard: 1 },
+    { id: 'f_flawless', t: 'Servicio impecable', d: '100 vuelos sin ningún pasajero enojado', cur: S('flawless'), n: 100, c: 15000, g: 60, hard: 1 },
+    { id: 'f_combo', t: 'Imparable', d: 'Llega a un combo de x10', cur: S('maxCombo'), n: 10, c: 6000, g: 30, hard: 1 },
+    { id: 'f_vip', t: 'Rey de los VIP', d: 'Atiende 500 pasajeros VIP', cur: S('vip'), n: 500, c: 10000, g: 50, hard: 1 },
+    { id: 'f_turb', t: 'Domador de tormentas', d: 'Pasa 50 turbulencias rojas sin quejas', cur: S('turbRed'), n: 50, c: 10000, g: 50, hard: 1 },
+    { id: 'f_streak', t: 'Invicto', d: 'Gana 25 vuelos seguidos', cur: S('bestStreak'), n: 25, c: 8000, g: 40, hard: 1 },
+    { id: 'f_expert', t: 'Experto de 4 pasillos', d: 'Gana 100 vuelos con 4 pasillos', cur: S('expertWins'), n: 100, c: 12000, g: 50, hard: 1 },
+    { id: 'f_daily', t: 'Constancia', d: 'Gana 30 retos diarios', cur: S('dailyWins'), n: 30, c: 10000, g: 60, hard: 1 },
+    { id: 'f_rich', t: 'Millonario', d: 'Gana 1,000,000 monedas en vuelos', cur: S('coins'), n: 1000000, c: 20000, g: 80, hard: 1 },
+    { id: 'f_recipes', t: 'Maestro culinario', d: `Sube las ${RECIPES.length} recetas a Nv. 3`, cur: RECIPES.filter(r => ((P().recipeLv || {})[r.id] || 0) >= 3).length, n: RECIPES.length, c: 25000, g: 100, hard: 1 },
+    { id: 'f_weeks', t: 'Semanas de oro', d: 'Completa todos los retos de 10 semanas', cur: S('weeksDone'), n: 10, c: 20000, g: 100, hard: 1 }
+  ].map(a => Object.assign(a, { cur: Math.min(a.cur, a.n) }));
+
+  /* ---------- registrar progreso ---------- */
+  const st = () => (P().stats = P().stats || {});
+  function add(k, n = 1) {
+    const w = week(); w.c[k] = (w.c[k] || 0) + n;
+    if (!NATIVE.includes(k) && !/^[cr]:/.test(k)) st()[k] = (st()[k] || 0) + n;
+  }
+  function max(k, v) {
+    const w = week(); w.c[k] = Math.max(w.c[k] || 0, v);
+    st()[k] = Math.max(st()[k] || 0, v);
+  }
+  function weekItems() {
+    const w = week();
+    const items = w.list.map(it => Object.assign({}, it, { cur: Math.min(it.n, w.c[it.k] || 0), got: !!w.claimed[it.id] }));
+    const done = items.filter(i => i.got).length;
+    items.push({ id: 'wall', t: 'Semana completa', d: `Reclama los ${items.length} retos de la semana`, cur: done, n: items.length, c: 3000, g: 25, got: !!w.claimed.wall, gold: true });
+    return items;
+  }
+  function fixedItems() { const cl = P().claimed || {}; return FIXED().map(a => Object.assign(a, { got: !!cl[a.id] })); }
+  function claimable() { return [...weekItems(), ...fixedItems()].filter(a => !a.got && a.cur >= a.n).length; }
+  function claim(id) {
+    const wi = weekItems().find(x => x.id === id), fi = !wi && fixedItems().find(x => x.id === id), a = wi || fi;
+    if (!a || a.got || a.cur < a.n) return null;
+    if (wi) { week().claimed[id] = true; if (id === 'wall') st().weeksDone = (st().weeksDone || 0) + 1; }
+    else { P().claimed = P().claimed || {}; P().claimed[id] = true; }
+    P().coins += a.c; P().gems += a.g || 0; Player.save();
+    return a;
+  }
+
+  /* ---------- ganchos con la partida ---------- */
+  let flightCity = null;
+  function hook() {
+    if (!window.Kitchen || hook.done) return; hook.done = true;
+    Kitchen.on('event', (e) => {
+      if (e.serve) {
+        const L = Kitchen.level; add('served'); add('c:' + L.city); add('r:' + e.o.recipe);
+        if (e.vip) add('vip');
+        if (e.combo) max('maxCombo', e.combo);
+      }
+      if (e.turb === 'end' && e.ok) { add('turbOk'); if (e.kind === 'r') add('turbRed'); }
+    });
+    Kitchen.on('end', (r) => {
+      add('coins', r.coins || 0);
+      if (r.level.daily) add('daily');
+      if (r.won) {
+        add('wins'); if (r.stars === 3) add('three'); add('flawless', r.lost === 0 ? 1 : 0);
+        if (r.level.aisles >= 3) add('big');
+        if ((Kitchen.state.time || 0) >= 30) add('fast');
+        st().streak = (st().streak || 0) + 1; max('bestStreak', st().streak); max('streak', st().streak);
+      } else st().streak = 0;
+      week().c.flights = (week().c.flights || 0) + 1;
+      Player.save();
+    });
+  }
+  hook();
+  return { week, weekItems, fixedItems, claim, claimable, add, max, hook, daysLeft, weekId };
+})();
+
 /* ==== js/net/online.js ==== */
 /* Ranking en línea (Firebase) y avisos al cel cuando alguien te rebasa.
    Si no hay internet o no hay configuración, el juego sigue funcionando sin ranking. */
@@ -1832,6 +1982,7 @@ window.Online = (function () {
   async function submit() {
     if (!me() || !(await ready)) return;
     const pts = Player.chefPoints();
+    if (pts <= 0) return;   // perfiles en 0 no aparecen en el ranking
     try {
       const ref = db.collection('sky_rank').doc(uid);
       const prev = await ref.get(); const old = prev.exists ? (prev.data().pts || 0) : 0;
@@ -2067,14 +2218,14 @@ window.UI = (function () {
       q('coins').textContent = fmt(P.s.coins); q('gems').textContent = P.s.gems;
     };
   }
-  const menu = register('menu', 'bg_menu', () => { menuHud(); $('#menu-alert').style.display = P.dailyAvailable() ? 'grid' : 'none'; $('#menu-att').src = A(SHOP.uniform() || 'attendant'); const b = Daily.best(); $('#menu-daily-sub').textContent = b.won ? '✓ Completado · ' + fmt(b.best) : 'Premio: ' + Daily.REWARD.gems + ' gemas'; dailyBtn.classList.toggle('done', b.won); });
+  const menu = register('menu', 'bg_menu', () => { menuHud(); $('#menu-alert').style.display = P.dailyAvailable() ? 'grid' : 'none'; $('#menu-att').src = A(SHOP.uniform() || 'attendant'); const b = Daily.best(); $('#menu-daily-sub').textContent = b.won ? '✓ Completado · ' + fmt(b.best) : 'Premio: ' + Daily.REWARD.gems + ' gemas'; dailyBtn.classList.toggle('done', b.won); menuBadge(); });
   const menuHud = chud('menu', {});
   menu.appendChild(el('img', { id: 'menu-att', src: A('attendant'), alt: 'Azafata chef', style: { position: 'absolute', left: '70px', top: '300px', height: '860px', width: 'auto', zIndex: 2 } }));
   menu.appendChild(el('img', { src: A('logo'), alt: "Sky's Chef", style: { position: 'absolute', left: '640px', top: '110px', width: '540px', height: '540px', zIndex: 2, filter: 'drop-shadow(0 14px 0 rgba(26,18,48,.7))' } }));
   const jugar = el('button', { class: 'btn btn-cream', style: { position: 'absolute', left: '600px', top: '670px', width: '620px', height: '170px', fontSize: '110px', color: '#c8382c', borderRadius: '40px', zIndex: 3 } }, 'JUGAR ▶');
   jugar.onclick = () => { Sfx.play('click'); go('mapa'); }; menu.appendChild(jugar);
   [['Recompensas', 'ic_gift', 'recomp'], ['Ranking', 'ic_people', 'ranking'], ['Logros', 'ic_trophy', 'logros'], ['Recetas', 'ic_book', 'recetas'], ['Tienda', 'ic_bag', 'tienda']].forEach(([n, ic, to], i) => {
-    const t = el('button', { class: 'btn btn-indigo tile', style: { left: (36 + i * 344) + 'px', top: '910px', zIndex: 3 } }, `<img src="${A(ic)}" alt="">${n}${i === 0 ? '<span class="alert" id="menu-alert">!</span>' : ''}`);
+    const t = el('button', { class: 'btn btn-indigo tile', style: { left: (36 + i * 344) + 'px', top: '910px', zIndex: 3 } }, `<img src="${A(ic)}" alt="">${n}${i === 0 ? '<span class="alert" id="menu-alert">!</span>' : ''}${to === 'logros' ? '<span class="alert" id="menu-ach" style="display:none"></span>' : ''}`);
     t.onclick = () => { Sfx.play('click'); go(to); }; menu.appendChild(t);
   });
 
@@ -2245,9 +2396,11 @@ window.UI = (function () {
   let recSel = null;
   const RC = panelScreen('recetas', 'Recetas');
   screens.recetas.show = () => { RC.layout(); renderRec(); };
+  RC.sec.classList.add('rec-v2');
   const recCities = el('div', { class: 'rec-cities' }); RC.sec.appendChild(recCities);
+  const SHORT = { cdmx: 'CDMX', rio: 'Río', ny: 'Nueva York' };
   CITIES.forEach(c => {
-    const b = el('button', { class: 'rc-city', 'data-c': c.id, 'aria-label': c.name }, `<img src="${A('city_' + c.id)}" alt="">`);
+    const b = el('button', { class: 'rc-city', 'data-c': c.id, 'aria-label': c.name }, `<img src="${A('city_' + c.id)}" alt=""><span>${SHORT[c.id] || c.name}</span>`);
     b.onclick = () => { Sfx.play('click'); P.s.lastCity = c.id; P.save(); recSel = null; RC.layout(); renderRec(); };
     recCities.appendChild(b);
   });
@@ -2262,14 +2415,13 @@ window.UI = (function () {
   function renderRec() {
     const list = cityRecipes(RC.city);
     if (!list.find(r => r.id === recSel)) recSel = list[0].id;
-    recCities.querySelectorAll('.rc-city').forEach(b => b.classList.toggle('on', b.dataset.c === RC.city));
-    recList.innerHTML = list.map(r => `<button class="rtab2 ${r.id === recSel ? 'on' : ''}" data-r="${r.id}"><img src="${A(r.dish)}" alt="">${r.name}</button>`).join('');
+    recCities.querySelectorAll('.rc-city').forEach(b => { b.classList.toggle('on', b.dataset.c === RC.city); b.classList.toggle('lock', !Levels.cityOpen(Levels.city(b.dataset.c))); });
+    recList.innerHTML = list.map(r => `<button class="rtab2 ${r.id === recSel ? 'on' : ''}" data-r="${r.id}"><img src="${A(r.dish)}" alt=""><span>${r.name}</span></button>`).join('');
     const r = RecipesData.get(recSel), lv = P.s.recipeLv?.[r.id] || 0;
-    RC.body.innerHTML = `<div class="rec-grid">
+    RC.body.innerHTML = `<div class="mtitle rec-ttl">${Levels.city(RC.city).name}</div><div class="rec-grid">
       <div class="rec-art"><img src="${A(r.dish)}" alt="${r.name}"></div>
       <div class="rec-info"><h2>${r.name}</h2><div class="rec-tag">${r.tag}</div>
-        <div class="rec-row"><b>Ingredientes</b><span class="rec-ings">${r.ingIcons.map(i => `<img src="${A(i)}" alt="">`).join('')}</span></div>
-        <div class="rec-small">${r.ingText}</div>
+        <div class="rec-ingbox"><b>Ingredientes</b><span class="rec-ings">${r.ingIcons.map(i => `<img src="${A(i)}" alt="">`).join('')}</span><div class="rec-small">${r.ingText}</div></div>
         <div class="rec-row"><img src="${A('ic_clock')}" alt=""><span>${RecipesData.cookTimeText(r)}</span></div>
         <div class="rec-row"><img src="${A('ic_coin')}" alt=""><span>${Math.round(r.price * 0.3) + 8 * lv} monedas + propina</span></div>
         <div class="rec-row">${stars(r.difficulty, 40)}<span>Dificultad ${r.difficulty}/3</span></div></div>
@@ -2315,28 +2467,39 @@ window.UI = (function () {
   /* ===================== LOGROS ===================== */
   const LG = panelScreen('logros', 'Logros');
   screens.logros.show = () => { LG.layout(); renderLogros(); };
-  const ACH = () => [
-    { title: 'Primer Vuelo', desc: 'Completa 10 vuelos', cur: Math.min(P.s.stats.flights, 10), max: 10, r: 50 },
-    { title: 'Chef del Mundo', desc: 'Junta estrellas en todas las ciudades', cur: Math.min(['tokio', 'ny', 'londres', 'cdmx'].reduce((s, k) => s + P.cityStars(k), 0), 60), max: 60, r: 300 },
-    { title: '100 Pedidos', desc: 'Sirve 100 platillos', cur: Math.min(P.s.stats.served, 100), max: 100, r: 200 },
-    { title: 'Sin Quejas', desc: '5 vuelos sin pasajeros enojados', cur: Math.min(P.s.stats.flawless, 5), max: 5, r: 150 }
-  ];
-  function claimAch(i) {
-    const a = ACH()[i];
-    if (P.s.claimed['a' + i]) return toast('Ya lo reclamaste');
-    if (a.cur < a.max) { Sfx.play('buzz'); return toast('Te faltan ' + (a.max - a.cur)); }
-    P.s.claimed['a' + i] = true; P.addCoins(a.r); Sfx.play('coin'); floater('+' + a.r, 1300, 400 + i * 130); LG.hud(); renderLogros();
-  }
+  LG.sec.classList.add('lg-v2');
+  let lgTab = 'week';
+  const lgTabs = el('div', { class: 'lg-tabs' }, `<button class="rk-tab" data-t="week"><img src="${A('ic_clock')}" alt="">De la semana</button><button class="rk-tab" data-t="fixed"><img src="${A('ic_trophy')}" alt="">Fijos</button><div class="lg-info" id="lg-info"></div>`);
+  LG.sec.appendChild(lgTabs);
+  lgTabs.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; Sfx.play('click'); lgTab = b.dataset.t; renderLogros(); LG.body.scrollTop = 0; });
+  const fmtN = (n) => n >= 10000 ? Math.round(n / 1000) + 'k' : fmt(n);
   function renderLogros() {
-    LG.body.innerHTML = ACH().map((a, i) => {
-      const got = P.s.claimed['a' + i], done = a.cur >= a.max, pct = Math.round(a.cur / a.max * 100);
-      return `<div class="lg-row ${got ? 'got' : ''}"><img src="${A(done ? 'ic_trophy' : 'ic_trophy_off')}" alt="">
-        <div class="lg-mid"><div class="lg-t">${a.title}</div><div class="lg-d">${a.desc}</div>
-        <div class="lg-bar"><i style="width:${pct}%"></i><span>${a.cur}/${a.max}</span></div></div>
-        <button class="btn ${got ? 'btn-cream' : done ? 'btn-gold' : 'btn-indigo'}" data-a="${i}" ${got ? 'disabled' : ''}>${got ? '✓' : `<img src="${A('ic_coin')}" alt="">${a.r}`}</button></div>`;
-    }).join('');
+    const items = lgTab === 'week' ? ACHV.weekItems() : ACHV.fixedItems();
+    lgTabs.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === lgTab));
+    const dl = ACHV.daysLeft();
+    $('#lg-info').innerHTML = lgTab === 'week' ? `Se renuevan en <b>${dl} ${dl === 1 ? 'día' : 'días'}</b>` : 'Difíciles, pero dan <b>premios grandes</b>';
+    /* primero los que puedes reclamar, luego en progreso y al final los reclamados */
+    const ord = (a) => a.got ? 2 : a.cur >= a.n ? 0 : 1;
+    const list = items.slice().sort((a, b) => ord(a) - ord(b) || (lgTab === 'fixed' ? b.cur / b.n - a.cur / a.n : 0));
+    LG.body.innerHTML = `<div class="mtitle rec-ttl">${lgTab === 'week' ? 'Retos de la semana' : 'Logros fijos'}</div><div class="lg-list">` + list.map(a => {
+      const done = a.cur >= a.n, pct = Math.round(a.cur / a.n * 100);
+      return `<div class="lg-row ${a.got ? 'got' : ''} ${done && !a.got ? 'ready' : ''} ${a.gold ? 'gold' : ''} ${a.hard ? 'hard' : ''}"><img src="${A(done ? 'ic_trophy' : 'ic_trophy_off')}" alt="">
+        <div class="lg-mid"><div class="lg-t">${a.t}</div><div class="lg-d">${a.d}</div>
+        <div class="lg-bar"><i style="width:${pct}%"></i><span>${fmtN(a.cur)}/${fmtN(a.n)}</span></div></div>
+        <button class="btn ${a.got ? 'btn-cream' : done ? 'btn-gold' : 'btn-indigo'}" data-a="${a.id}" ${a.got ? 'disabled' : ''}>${a.got ? '✓ Listo' : `<span><img src="${A('ic_coin')}" alt="">${fmtN(a.c)}</span>${a.g ? `<span><img src="${A('ic_gem')}" alt="">${a.g}</span>` : ''}`}</button></div>`;
+    }).join('') + '</div>';
+    menuBadge();
   }
-  LG.body.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) claimAch(+b.dataset.a); });
+  LG.body.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const all = [...ACHV.weekItems(), ...ACHV.fixedItems()], a = all.find(x => x.id === b.dataset.a);
+    if (a && !a.got && a.cur < a.n) { Sfx.play('buzz'); return toast('Te faltan ' + fmt(a.n - a.cur)); }
+    const r = ACHV.claim(b.dataset.a); if (!r) return;
+    Sfx.play('coin'); toast('🏆 ' + r.t + ': +' + fmt(r.c) + ' monedas' + (r.g ? ' +' + r.g + ' gemas' : ''), 1800); LG.hud(); renderLogros();
+  });
+  /* aviso rojo en el botón de Logros cuando hay algo por reclamar */
+  function menuBadge() { const n = ACHV.claimable(), b = $('#menu-ach'); if (b) { b.style.display = n ? 'grid' : 'none'; b.textContent = n; } }
+  Screens.achBadge = menuBadge;
 
 
   /* ===================== RETO DIARIO ===================== */
@@ -2485,7 +2648,7 @@ window.UI = (function () {
       if (!opts.length) { P.s.coins += 1000; lines.push('+1,000 monedas'); continue; }
       const u = opts[Math.floor(Math.random() * opts.length)]; P.s.upg[u.id] = P.upgLevel(u.id) + 1; lines.push(u.name + ' Nv. ' + P.s.upg[u.id]);
     }
-    P.save();
+    ACHV.add('chests'); P.save();
     const o = $('#ch-open'), img = o.querySelector('img'), tx = o.querySelector('.rw-txt');
     tx.innerHTML = ''; img.src = A('chest_closed'); img.className = 'shake'; modal('m-chest'); Sfx.play('click');
     o.querySelector('.rw-tap').textContent = 'Toca el cofre para abrirlo';
