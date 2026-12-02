@@ -664,3 +664,11 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 .news-list b{font-family:inherit;color:#c0501a}.news-list u{font-family:inherit;text-decoration:none;background:#ffe08a;padding:0 6px;border-radius:6px}
 .news-q{font-size:40px;font-weight:700;margin-top:6px}
 .news-btns{display:flex;gap:34px}.news-btns .btn{height:120px;padding:0 54px;font-size:46px}
+/* platillos: tamaños fijos (Safari) y centrados en su recuadro */
+.bubble .dish{width:80%;max-height:80%}
+.plate .full{width:170px!important}
+.rec-v2 .rec-art{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rec-v2 .rec-art img{width:290px;height:290px;flex:none;object-fit:contain}
+.rec-v2 .rtab2 img{width:92px;height:92px;object-fit:contain;justify-self:center}
+.card .art img[src*="dish_"]{height:92%}
+.cards.scroll .btn{font-size:21px!important;letter-spacing:-1px}.cards.scroll .btn .coin{width:28px!important;height:28px!important}

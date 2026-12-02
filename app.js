@@ -3153,4 +3153,4 @@ window.addEventListener('DOMContentLoaded', () => {
   if (document.fonts) document.fonts.ready.then(() => UI.fitAll());
 });
 
-(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.4.0';})();
+(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.4.1';})();
