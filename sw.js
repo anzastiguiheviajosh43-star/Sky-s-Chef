@@ -1,4 +1,4 @@
-const CACHE="skychef-2.3.0";
+const CACHE="skychef-2.3.1";
 const FILES=["./","app.js","config.js","dotgothic16-latin-400-normal.woff2","firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","img.js","index.html","manifest.webmanifest","pixelify-sans-latin-400-normal.woff2","pixelify-sans-latin-700-normal.woff2","press-start-2p-latin-400-normal.woff2","styles.css"];
 self.addEventListener("install",e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting())); });
 self.addEventListener("activate",e=>{ e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("skychef-")&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())); });

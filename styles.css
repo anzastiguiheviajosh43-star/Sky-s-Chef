@@ -174,7 +174,7 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 #people .pax.pensando>img{filter:brightness(.92)}
 #people .bubble{z-index:9}
 .attendant{position:absolute;z-index:8;left:876px;top:290px;height:415px;width:auto;transform:translateX(-50%)}
-#m-pause,#m-results{align-items:stretch;justify-content:stretch}
+#m-results{align-items:stretch;justify-content:stretch}
 .station .stimg{width:160px;height:116px;object-fit:contain}
 .card{min-height:0}.card .art{flex:1 1 0;min-height:0}
 .card .art{position:relative}
@@ -491,7 +491,7 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 #ch-open img{cursor:pointer}
 /* simetría: panel de pausa centrado en la pantalla */
-#m-pause>*{translate:-2px -56px}
+
 /* reto diario: columnas a la misma altura */
 .dl-grid{align-items:stretch}.dl-top{align-self:stretch}
 .dl-city{display:flex;flex-direction:column;align-items:center}
@@ -632,3 +632,24 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 .lg-row.gold{border-color:#8a4a10;background:linear-gradient(#ffeaa0,#f6c860)}
 .lg-row.hard .lg-t::after{content:' ★';color:#c0501a}
 .card .art{min-height:96px}.card .art img{height:84%;width:auto;max-width:90%;object-fit:contain;image-rendering:pixelated;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+
+/* ---- pausa nítida ---- */
+.modal .pz-panel{width:760px;padding:96px 56px 52px;display:flex;flex-direction:column;gap:24px}
+.pz-status{display:flex;justify-content:center;gap:28px;margin-bottom:6px}
+.pz-status span{display:flex;align-items:center;gap:12px;padding:8px 26px;background:#2a1a40;border:6px solid var(--ink);border-radius:999px;color:#ffe8a8;font-family:'Press';font-size:34px}
+.pz-status img{width:52px;height:52px;image-rendering:pixelated}
+.pz-btn{height:118px;display:flex!important;align-items:center;justify-content:space-between;padding:0 30px 0 44px;font-size:50px;border-radius:30px}
+.pz-btn b{font-size:48px;width:72px;height:72px;display:grid;place-items:center;border:5px solid currentColor;border-radius:50%;font-family:sans-serif}
+.pz-btn img{width:84px;height:84px;object-fit:contain;image-rendering:pixelated}
+
+/* letrero de turbulencia encogido: triangulito arriba del pasillo */
+.turb .tri,.turb .tsec{display:none}
+.turb.mini{top:150px;padding:0;border:none;background:none!important;box-shadow:none;gap:0;animation:none}
+.turb.mini b,.turb.mini span{display:none}
+.turb.mini .tri{position:relative;display:grid;place-items:end center;width:132px;height:116px;background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%);animation:tblink .6s steps(2) infinite}
+.turb.mini{filter:drop-shadow(0 0 12px rgba(255,190,60,.85)) drop-shadow(0 5px 0 rgba(42,30,46,.6))}
+.turb.mini .tri::before{content:'';position:absolute;inset:14px 12px 7px;clip-path:polygon(50% 0,100% 100%,0 100%);background:#ffd35c}
+.turb.mini.r .tri::before{background:#e0483e}
+.turb.mini .tri u{position:relative;text-decoration:none;font-family:'Press';font-size:54px;line-height:1;margin-bottom:12px;color:var(--ink)}
+.turb.mini.r .tri u{color:#fff6e4}
+.turb.mini .tsec{display:block;margin-top:6px;padding:2px 14px;background:var(--ink);border-radius:999px;color:#ffe8a8;font-family:'Press';font-size:24px;font-style:normal}

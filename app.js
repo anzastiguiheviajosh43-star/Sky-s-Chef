@@ -2819,18 +2819,24 @@ window.UI = (function () {
 
   /* ---------- Pausa: panel de tu mockup sobre la cocina ---------- */
   const mp = $('#m-pause');
-  mp.appendChild(el('img', { src: A('pause_panel'), alt: '', style: { position: 'absolute', left: '496px', top: '228px', width: '788px', height: '824px' } }));
-  const st = LAYOUT.pausa.patch.status;
-  mp.appendChild(el('div', { class: 'patch', id: 'pause-status', style: Object.assign(UI.pos(st), { background: st.bg, fontSize: '40px' }) }));
-  const ph = (k, fn) => { const b = el('button', { class: 'hot', 'aria-label': k, style: UI.pos(LAYOUT.pausa.hot[k]) }); b.onclick = () => { Sfx.play('click'); fn(); }; mp.appendChild(b); };
-  ph('continuar', () => { modal('m-pause', false); Kitchen.A.resume(); });
-  ph('reiniciar', () => { modal('m-pause', false); Kitchen.A.quit(); Screens.startLevel(Kitchen.level); });
-  ph('mejoras', () => { modal('m-pause', false); Kitchen.A.quit(); go('mejoras'); });
-  ph('salir', () => { modal('m-pause', false); Kitchen.A.quit(); go('mapa'); });
+  /* panel de pausa hecho con HTML (nítido en cualquier pantalla) */
+  mp.innerHTML = `<div class="px-panel pz-panel"><div class="mtitle">Pausa</div>
+    <div class="pz-status" id="pause-status"></div>
+    <button class="btn btn-gold pz-btn" data-p="continuar"><span>Continuar</span><b>▶</b></button>
+    <button class="btn btn-cream pz-btn" data-p="reiniciar"><span>Reiniciar nivel</span><b>↻</b></button>
+    <button class="btn btn-cream pz-btn" data-p="mejoras"><span>Mejoras</span><img src="${A('up_estufa')}" alt=""></button>
+    <button class="btn btn-indigo pz-btn" data-p="salir"><span>Salir al mapa</span><img src="${A('plane')}" alt=""></button></div>`;
+  const PZ = {
+    continuar: () => { modal('m-pause', false); Kitchen.A.resume(); },
+    reiniciar: () => { modal('m-pause', false); Kitchen.A.quit(); Screens.startLevel(Kitchen.level); },
+    mejoras: () => { modal('m-pause', false); Kitchen.A.quit(); go('mejoras'); },
+    salir: () => { modal('m-pause', false); Kitchen.A.quit(); go('mapa'); }
+  };
+  mp.addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b) return; Sfx.play('click'); PZ[b.dataset.p](); });
   function openPause() {
     const s = Kitchen.state; if (s.over) return; Kitchen.A.pause();
     const t = Math.max(0, Math.ceil(s.time));
-    $('#pause-status').textContent = 'Objetivo ' + s.served + '/' + Kitchen.level.goal + ' · Tiempo ' + String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+    $('#pause-status').innerHTML = `<span><img src="${A('ic_people')}" alt="">${s.served}/${Kitchen.level.goal}</span><span><img src="${A('ic_clock')}" alt="">${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}</span>`;
     modal('m-pause'); UI.fitAll(mp);
   }
 
@@ -2980,6 +2986,7 @@ window.UI = (function () {
     $('#kitchen-coins').textContent = Player.fmt(Player.s.coins + s.coins);
     $('#kitchen-gems').textContent = Player.s.gems;
     UI.fitAll(scr);
+    const ts = turbSign.querySelector('.tsec'); if (ts) ts.textContent = s.tb ? Math.max(0, Math.ceil(s.tb.end - s.el)) + 's' : '';
     scr.classList.toggle('turb-y', !!(s.tb && s.tb.kind === 'y' && !s.paused));
     scr.classList.toggle('turb-r', !!(s.tb && s.tb.kind === 'r' && !s.paused));
     // pasajeros del pasillo activo
@@ -3060,8 +3067,14 @@ window.UI = (function () {
     return true;
   }
   $('#tip-go').addEventListener('click', () => { Sfx.play('click'); modal('m-tip', false); tipOpen = false; Kitchen.A.resume(); });
-  function showTurb(k, t, sub) { turbSign.className = 'turb on ' + k; turbSign.innerHTML = `<b>${t}</b><span>${sub}</span>`; }
-  function hideTurb() { turbSign.className = 'turb'; }
+  /* el letrero sale grande 2 s y luego se encoge a un triangulito arriba del pasillo para no tapar los pedidos */
+  let turbT = 0;
+  function showTurb(k, t, sub, keep) {
+    clearTimeout(turbT);
+    turbSign.className = 'turb on ' + k; turbSign.innerHTML = `<b>${t}</b><span>${sub}</span><i class="tri"><u>!</u></i><em class="tsec"></em>`;
+    if (!keep) turbT = setTimeout(() => turbSign.classList.add('mini'), 2000);
+  }
+  function hideTurb() { clearTimeout(turbT); turbSign.className = 'turb'; }
   Kitchen.on('end', hideTurb);
   /* revivir: +30 s por gemas, una vez por vuelo */
   Kitchen.on('revive', (st) => {
@@ -3079,7 +3092,7 @@ window.UI = (function () {
     if (e.turb) {
       const k = e.kind;
       if (e.turb === 'warn') firstTip(k);
-      if (e.turb === 'warn') showTurb(k, k === 'r' ? '⚠️ ¡TURBULENCIA FUERTE!' : '⚠️ Turbulencia', k === 'r' ? 'Cuida tus platos listos' : 'Abróchense los cinturones', 0);
+      if (e.turb === 'warn') showTurb(k, k === 'r' ? '⚠️ ¡TURBULENCIA FUERTE!' : '⚠️ Turbulencia', k === 'r' ? 'Cuida tus platos' : 'Abróchense los cinturones', true);
       if (e.turb === 'start') { showTurb(k, k === 'r' ? '⚠️ ¡TURBULENCIA FUERTE!' : '⚠️ Turbulencia', 'Los pasajeros se desesperan ' + (k === 'r' ? 'el doble' : 'más rápido'), 0); setPose('att_worried', 1500); }
       if (e.turb === 'drop') { const pe = galley.querySelectorAll('.plate')[e.i]; if (pe) { pe.classList.remove('drop'); void pe.offsetWidth; pe.classList.add('drop'); } }
       if (e.turb === 'end') { hideTurb(); if (e.ok) { toast('¡Buen manejo! +' + e.bonus + ' monedas', 1600); floater('+' + e.bonus, 888, 420); Sfx.play('coin'); setPose('att_cheer', 900); } else toast('Ya pasó la turbulencia', 1100); }
@@ -3116,4 +3129,4 @@ window.addEventListener('DOMContentLoaded', () => {
   if (document.fonts) document.fonts.ready.then(() => UI.fitAll());
 });
 
-(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.3.0';})();
+(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.3.1';})();
