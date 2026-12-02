@@ -21,12 +21,17 @@
 
   <!-- Elegir vuelo de una ciudad -->
   <div class="modal" id="m-city">
-    <div class="px-panel" style="width:1380px;padding:70px 56px 48px">
+    <div class="px-panel city-panel">
       <div class="mtitle" id="city-title">Tokio</div>
       <button class="btn btn-red xclose" onclick="Sfx.play('click');UI.modal('m-city',false)" aria-label="Cerrar">✕</button>
-      <div id="city-grid"></div>
-      <div id="city-detail"></div>
-      <div style="text-align:center;margin-top:26px"><button class="btn btn-gold" id="city-go" style="height:120px;padding:0 90px;font-size:64px">Volar ▶</button></div>
+      <div class="city-wrap">
+        <div class="city-card" id="city-card"></div>
+        <div class="city-right">
+          <div id="city-grid"></div>
+          <div id="city-detail"></div>
+          <div style="text-align:center"><button class="btn btn-gold" id="city-go" style="height:110px;padding:0 90px;font-size:58px">Volar ▶</button></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -80,6 +85,13 @@
   </div>
 
   <!-- Revivir vuelo -->
+  <div class="modal" id="m-tip">
+    <div class="px-panel tip-panel">
+      <div class="mtitle" id="tip-title"></div>
+      <div class="tip-row"><div class="tip-art" id="tip-art"></div><ul id="tip-list"></ul></div>
+      <button class="btn btn-gold" id="tip-go" style="height:110px;padding:0 70px;font-size:46px">¡Entendido!</button>
+    </div>
+  </div>
   <div class="modal" id="m-revive">
     <div class="px-panel" style="width:900px;padding:90px 60px 50px;text-align:center">
       <div class="mtitle">¡Se acabó el tiempo!</div>

@@ -1028,6 +1028,58 @@ window.LAYOUT = {
 /* ==== js/data/recipes.js ==== */
 /* RecipesData: ingredientes, estaciones y recetas (qué se combina con qué) */
 window.INGREDIENTS = {
+  ro_tomate: { name: "Tomate", icon: 'ing_ro_tomate', cook: 'plancha', becomes: 'ro_salsa' },
+  ro_salsa: { name: "Salsa de tomate", icon: 'ing_ro_tomate_c' },
+  ro_espagueti: { name: "Espagueti", icon: 'ing_ro_espagueti', cook: 'olla', becomes: 'ro_espagueti_c' },
+  ro_espagueti_c: { name: "Espagueti cocido", icon: 'ing_ro_espagueti_c' },
+  ro_laminas: { name: "Láminas de pasta", icon: 'ing_ro_laminas', cook: 'olla', becomes: 'ro_laminas_c' },
+  ro_laminas_c: { name: "Láminas cocidas", icon: 'ing_ro_laminas_c' },
+  ro_soletas: { name: "Soletas", icon: 'ing_ro_soletas' },
+  ro_leche: { name: "Leche y queso", icon: 'ing_ro_leche' },
+  ro_cafe: { name: "Café en grano", icon: 'ing_ro_cafe', cook: 'plancha', becomes: 'ro_cafe_c' },
+  ro_cafe_c: { name: "Café tostado", icon: 'ing_ro_cafe_c' },
+  ri_feijao: { name: "Frijol y carne", icon: 'ing_ri_feijao', cook: 'olla', becomes: 'ri_feijao_c' },
+  ri_feijao_c: { name: "Feijão cocido", icon: 'ing_ri_feijao_c' },
+  ri_farinha: { name: "Harina de yuca", icon: 'ing_ri_farinha', cook: 'plancha', becomes: 'ri_farinha_c' },
+  ri_farinha_c: { name: "Masa horneada", icon: 'ing_ri_farinha_c' },
+  ri_frango: { name: "Pollo", icon: 'ing_ri_frango', cook: 'freidora', becomes: 'ri_frango_c' },
+  ri_frango_c: { name: "Pollo frito", icon: 'ing_ri_frango_c' },
+  ri_picanha: { name: "Picanha", icon: 'ing_ri_picanha', cook: 'plancha', becomes: 'ri_picanha_c' },
+  ri_picanha_c: { name: "Picanha asada", icon: 'ing_ri_picanha_c' },
+  ri_condensado: { name: "Leche condensada", icon: 'ing_ri_condensado', cook: 'olla', becomes: 'ri_condensado_c' },
+  ri_condensado_c: { name: "Dulce de cacao", icon: 'ing_ri_condensado_c' },
+  ri_acai: { name: "Açaí y plátano", icon: 'ing_ri_acai' },
+  bk_fideos: { name: "Fideos de arroz", icon: 'ing_bk_fideos', cook: 'plancha', becomes: 'bk_fideos_c' },
+  bk_fideos_c: { name: "Fideos salteados", icon: 'ing_bk_fideos_c' },
+  bk_curry: { name: "Pasta de curry", icon: 'ing_bk_curry', cook: 'olla', becomes: 'bk_curry_c' },
+  bk_curry_c: { name: "Curry verde", icon: 'ing_bk_curry_c' },
+  bk_hierbas: { name: "Hierbas y ajo", icon: 'ing_bk_hierbas' },
+  bk_mango: { name: "Mango y arroz", icon: 'ing_bk_mango' },
+  bk_brochetas: { name: "Brochetas", icon: 'ing_bk_brochetas', cook: 'plancha', becomes: 'bk_brochetas_c' },
+  bk_brochetas_c: { name: "Brochetas asadas", icon: 'ing_bk_brochetas_c' },
+  bk_camaron: { name: "Camarón y limoncillo", icon: 'ing_bk_camaron', cook: 'olla', becomes: 'bk_camaron_c' },
+  bk_camaron_c: { name: "Caldo tom yum", icon: 'ing_bk_camaron_c' },
+  se_bibim: { name: "Arroz y verduras", icon: 'ing_se_bibim' },
+  se_kimchi: { name: "Col y chile", icon: 'ing_se_kimchi' },
+  se_tteok: { name: "Pastel de arroz", icon: 'ing_se_tteok', cook: 'olla', becomes: 'se_tteok_c' },
+  se_tteok_c: { name: "Tteok cocido", icon: 'ing_se_tteok_c' },
+  se_ramyeon: { name: "Ramyeon", icon: 'ing_se_ramyeon', cook: 'olla', becomes: 'se_ramyeon_c' },
+  se_ramyeon_c: { name: "Ramyeon cocido", icon: 'ing_se_ramyeon_c' },
+  se_res: { name: "Res marinada", icon: 'ing_se_res', cook: 'plancha', becomes: 'se_res_c' },
+  se_res_c: { name: "Res asada", icon: 'ing_se_res_c' },
+  se_hotteok: { name: "Masa dulce", icon: 'ing_se_hotteok', cook: 'freidora', becomes: 'se_hotteok_c' },
+  se_hotteok_c: { name: "Hotteok frito", icon: 'ing_se_hotteok_c' },
+  pa_croissant: { name: "Masa de croissant", icon: 'ing_pa_croissant', cook: 'plancha', becomes: 'pa_croissant_c' },
+  pa_croissant_c: { name: "Croissant horneado", icon: 'ing_pa_croissant_c' },
+  pa_crepa: { name: "Mezcla de crepa", icon: 'ing_pa_crepa', cook: 'plancha', becomes: 'pa_crepa_c' },
+  pa_crepa_c: { name: "Crepa", icon: 'ing_pa_crepa_c' },
+  pa_baguette: { name: "Baguette y queso", icon: 'ing_pa_baguette' },
+  pa_verduras: { name: "Verduras", icon: 'ing_pa_verduras', cook: 'olla', becomes: 'pa_verduras_c' },
+  pa_verduras_c: { name: "Verduras guisadas", icon: 'ing_pa_verduras_c' },
+  pa_macaron: { name: "Harina, huevo y azúcar", icon: 'ing_pa_macaron', cook: 'freidora', becomes: 'pa_macaron_c' },
+  pa_macaron_c: { name: "Galletas horneadas", icon: 'ing_pa_macaron_c' },
+  pa_cafe: { name: "Leche y café", icon: 'ing_pa_cafe', cook: 'olla', becomes: 'pa_cafe_c' },
+  pa_cafe_c: { name: "Café con leche", icon: 'ing_pa_cafe_c' },
   fideos:         { name: 'Fideos',   icon: 'ing_fideos',  cook: 'olla',     becomes: 'fideos_cocidos' },
   fideos_cocidos: { name: 'Fideos cocidos', icon: 'ing_fideos_bowl' },
   huevo:          { name: 'Huevo',    icon: 'ing_huevo' },
@@ -1096,6 +1148,36 @@ window.STATIONS = {
 };
 
 window.RECIPES = [
+  {"id": "pizza_ro", "city": "roma", "name": "Pizza margarita", "dish": "dish_pizza_ro", "parts": ["ro_salsa", "ro_leche"], "buy": ["ro_tomate", "ro_leche"], "price": 130, "difficulty": 1, "tag": "Horno de leña", "ingText": "Tomate + Leche y queso", "ingIcons": ["ing_ro_tomate", "ing_ro_leche"], "steps": ["Cocina el tomate en la plancha.", "Ponlo en el plato con queso.", "Sirve en rebanada."]},
+  {"id": "spaghetti", "city": "roma", "name": "Espagueti", "dish": "dish_spaghetti", "parts": ["ro_espagueti_c", "ro_salsa"], "buy": ["ro_espagueti", "ro_tomate"], "price": 130, "difficulty": 2, "tag": "Pasta al dente", "ingText": "Espagueti + Tomate", "ingIcons": ["ing_ro_espagueti", "ing_ro_tomate"], "steps": ["Hierve el espagueti.", "Asa el tomate para la salsa.", "Junta ambos y sirve."]},
+  {"id": "lasana", "city": "roma", "name": "Lasaña", "dish": "dish_lasana", "parts": ["ro_laminas_c", "ro_leche"], "buy": ["ro_laminas", "ro_leche"], "price": 140, "difficulty": 2, "tag": "Receta de la nonna", "ingText": "Láminas de pasta + Leche y queso", "ingIcons": ["ing_ro_laminas", "ing_ro_leche"], "steps": ["Hierve las láminas.", "Añade leche y queso.", "Sirve caliente."]},
+  {"id": "tiramisu", "city": "roma", "name": "Tiramisú", "dish": "dish_tiramisu", "parts": ["ro_soletas", "ro_cafe_c"], "buy": ["ro_soletas", "ro_cafe"], "price": 120, "difficulty": 2, "tag": "Postre romano", "ingText": "Soletas + Café en grano", "ingIcons": ["ing_ro_soletas", "ing_ro_cafe"], "steps": ["Tuesta el café.", "Mójalo con soletas.", "Sirve frío."]},
+  {"id": "gelato", "city": "roma", "name": "Gelato", "dish": "dish_gelato", "parts": ["ro_leche", "ro_soletas"], "buy": ["ro_leche", "ro_soletas"], "price": 100, "difficulty": 1, "tag": "Helado artesanal", "ingText": "Leche y queso + Soletas", "ingIcons": ["ing_ro_leche", "ing_ro_soletas"], "steps": ["Pon leche en el plato.", "Añade soletas.", "Sirve en cono."]},
+  {"id": "espresso", "city": "roma", "name": "Espresso", "dish": "dish_espresso", "parts": ["ro_cafe_c", "ro_leche"], "buy": ["ro_cafe", "ro_leche"], "price": 90, "difficulty": 1, "tag": "Café italiano", "ingText": "Café en grano + Leche y queso", "ingIcons": ["ing_ro_cafe", "ing_ro_leche"], "steps": ["Tuesta el café.", "Añade un toque de leche.", "Sirve en taza."]},
+  {"id": "feijoada", "city": "rio", "name": "Feijoada", "dish": "dish_feijoada", "parts": ["ri_feijao_c", "ri_farinha"], "buy": ["ri_feijao", "ri_farinha"], "price": 140, "difficulty": 2, "tag": "Plato nacional", "ingText": "Frijol y carne + Harina de yuca", "ingIcons": ["ing_ri_feijao", "ing_ri_farinha"], "steps": ["Hierve el frijol con carne.", "Agrega harina de yuca.", "Sirve en olla."]},
+  {"id": "pao_queijo", "city": "rio", "name": "Pão de queijo", "dish": "dish_pao_queijo", "parts": ["ri_farinha_c"], "buy": ["ri_farinha"], "price": 100, "difficulty": 1, "tag": "Bolitas de queso", "ingText": "Harina de yuca", "ingIcons": ["ing_ri_farinha"], "steps": ["Hornea la masa en la plancha.", "Sirve calientitas."]},
+  {"id": "coxinha", "city": "rio", "name": "Coxinha", "dish": "dish_coxinha", "parts": ["ri_frango_c", "ri_farinha"], "buy": ["ri_frango", "ri_farinha"], "price": 120, "difficulty": 2, "tag": "Botana de esquina", "ingText": "Pollo + Harina de yuca", "ingIcons": ["ing_ri_frango", "ing_ri_farinha"], "steps": ["Fríe el pollo.", "Cúbrelo con masa.", "Sirve dorada."]},
+  {"id": "picanha", "city": "rio", "name": "Picanha", "dish": "dish_picanha", "parts": ["ri_picanha_c", "ri_farinha"], "buy": ["ri_picanha", "ri_farinha"], "price": 150, "difficulty": 2, "tag": "Churrasco", "ingText": "Picanha + Harina de yuca", "ingIcons": ["ing_ri_picanha", "ing_ri_farinha"], "steps": ["Asa la picanha.", "Acompaña con farofa.", "Sirve en tabla."]},
+  {"id": "brigadeiro", "city": "rio", "name": "Brigadeiro", "dish": "dish_brigadeiro", "parts": ["ri_condensado_c"], "buy": ["ri_condensado"], "price": 90, "difficulty": 1, "tag": "Dulce de fiesta", "ingText": "Leche condensada", "ingIcons": ["ing_ri_condensado"], "steps": ["Cocina la leche con cacao.", "Forma bolitas y sirve."]},
+  {"id": "acai", "city": "rio", "name": "Açaí bowl", "dish": "dish_acai", "parts": ["ri_acai", "ri_condensado"], "buy": ["ri_acai", "ri_condensado"], "price": 110, "difficulty": 1, "tag": "Fresco de playa", "ingText": "Açaí y plátano + Leche condensada", "ingIcons": ["ing_ri_acai", "ing_ri_condensado"], "steps": ["Pon el açaí con plátano.", "Añade leche condensada.", "Sirve frío."]},
+  {"id": "pad_thai", "city": "bangkok", "name": "Pad thai", "dish": "dish_pad_thai", "parts": ["bk_fideos_c", "bk_hierbas"], "buy": ["bk_fideos", "bk_hierbas"], "price": 130, "difficulty": 2, "tag": "Fideos de la calle", "ingText": "Fideos de arroz + Hierbas y ajo", "ingIcons": ["ing_bk_fideos", "ing_bk_hierbas"], "steps": ["Saltea los fideos.", "Añade hierbas y ajo.", "Sirve con limón."]},
+  {"id": "curry_verde", "city": "bangkok", "name": "Curry verde", "dish": "dish_curry_verde", "parts": ["bk_curry_c", "bk_hierbas"], "buy": ["bk_curry", "bk_hierbas"], "price": 140, "difficulty": 2, "tag": "Picante y cremoso", "ingText": "Pasta de curry + Hierbas y ajo", "ingIcons": ["ing_bk_curry", "ing_bk_hierbas"], "steps": ["Cocina la pasta de curry.", "Añade hierbas.", "Sirve en tazón."]},
+  {"id": "mango_rice", "city": "bangkok", "name": "Mango con arroz", "dish": "dish_mango_rice", "parts": ["bk_mango"], "buy": ["bk_mango"], "price": 100, "difficulty": 1, "tag": "Postre tailandés", "ingText": "Mango y arroz", "ingIcons": ["ing_bk_mango"], "steps": ["Pon mango y arroz dulce en el plato."]},
+  {"id": "satay", "city": "bangkok", "name": "Satay", "dish": "dish_satay", "parts": ["bk_brochetas_c"], "buy": ["bk_brochetas"], "price": 110, "difficulty": 1, "tag": "Brochetas de mercado", "ingText": "Brochetas", "ingIcons": ["ing_bk_brochetas"], "steps": ["Asa las brochetas.", "Sirve con salsa."]},
+  {"id": "tom_yum", "city": "bangkok", "name": "Tom yum", "dish": "dish_tom_yum", "parts": ["bk_camaron_c", "bk_hierbas"], "buy": ["bk_camaron", "bk_hierbas"], "price": 140, "difficulty": 2, "tag": "Sopa ácida", "ingText": "Camarón y limoncillo + Hierbas y ajo", "ingIcons": ["ing_bk_camaron", "ing_bk_hierbas"], "steps": ["Hierve el camarón con limoncillo.", "Añade hierbas.", "Sirve caliente."]},
+  {"id": "thai_tea", "city": "bangkok", "name": "Té tailandés", "dish": "dish_thai_tea", "parts": ["te_caliente", "leche"], "buy": ["tetera", "leche"], "price": 90, "difficulty": 1, "tag": "Té con hielo", "ingText": "Té + Leche", "ingIcons": ["ing_tetera", "ing_leche"], "steps": ["Calienta el té.", "Añade leche.", "Sirve con hielo."]},
+  {"id": "bibimbap", "city": "seul", "name": "Bibimbap", "dish": "dish_bibimbap", "parts": ["se_bibim", "se_res_c"], "buy": ["se_bibim", "se_res"], "price": 140, "difficulty": 2, "tag": "Arroz mezclado", "ingText": "Arroz y verduras + Res marinada", "ingIcons": ["ing_se_bibim", "ing_se_res"], "steps": ["Asa la res.", "Ponla sobre arroz y verduras.", "Sirve en tazón."]},
+  {"id": "kimchi", "city": "seul", "name": "Kimchi", "dish": "dish_kimchi", "parts": ["se_kimchi", "se_bibim"], "buy": ["se_kimchi", "se_bibim"], "price": 100, "difficulty": 1, "tag": "Clásico coreano", "ingText": "Col y chile + Arroz y verduras", "ingIcons": ["ing_se_kimchi", "ing_se_bibim"], "steps": ["Pon col con chile.", "Acompaña con arroz."]},
+  {"id": "tteokbokki", "city": "seul", "name": "Tteokbokki", "dish": "dish_tteokbokki", "parts": ["se_tteok_c", "se_kimchi"], "buy": ["se_tteok", "se_kimchi"], "price": 120, "difficulty": 2, "tag": "Picante callejero", "ingText": "Pastel de arroz + Col y chile", "ingIcons": ["ing_se_tteok", "ing_se_kimchi"], "steps": ["Hierve los pasteles de arroz.", "Añade chile.", "Sirve en tazón."]},
+  {"id": "ramyeon", "city": "seul", "name": "Ramyeon", "dish": "dish_ramyeon", "parts": ["se_ramyeon_c", "se_bibim"], "buy": ["se_ramyeon", "se_bibim"], "price": 120, "difficulty": 2, "tag": "Fideos instantáneos", "ingText": "Ramyeon + Arroz y verduras", "ingIcons": ["ing_se_ramyeon", "ing_se_bibim"], "steps": ["Hierve el ramyeon.", "Añade huevo y verduras.", "Sirve caliente."]},
+  {"id": "bulgogi", "city": "seul", "name": "Bulgogi", "dish": "dish_bulgogi", "parts": ["se_res_c", "se_kimchi"], "buy": ["se_res", "se_kimchi"], "price": 150, "difficulty": 2, "tag": "Res a la parrilla", "ingText": "Res marinada + Col y chile", "ingIcons": ["ing_se_res", "ing_se_kimchi"], "steps": ["Asa la res marinada.", "Acompaña con kimchi.", "Sirve."]},
+  {"id": "hotteok", "city": "seul", "name": "Hotteok", "dish": "dish_hotteok", "parts": ["se_hotteok_c"], "buy": ["se_hotteok"], "price": 90, "difficulty": 1, "tag": "Panqué dulce", "ingText": "Masa dulce", "ingIcons": ["ing_se_hotteok"], "steps": ["Fríe la masa dulce.", "Sirve calientito."]},
+  {"id": "croissant", "city": "paris", "name": "Croissant", "dish": "dish_croissant", "parts": ["pa_croissant_c"], "buy": ["pa_croissant"], "price": 100, "difficulty": 1, "tag": "Desayuno francés", "ingText": "Masa de croissant", "ingIcons": ["ing_pa_croissant"], "steps": ["Hornea la masa en la plancha.", "Sirve dorado."]},
+  {"id": "crepa", "city": "paris", "name": "Crepa", "dish": "dish_crepa", "parts": ["pa_crepa_c", "pa_macaron"], "buy": ["pa_crepa", "pa_macaron"], "price": 120, "difficulty": 2, "tag": "Dulce de esquina", "ingText": "Mezcla de crepa + Harina, huevo y azúcar", "ingIcons": ["ing_pa_crepa", "ing_pa_macaron"], "steps": ["Cocina la crepa.", "Añade azúcar.", "Dóblala y sirve."]},
+  {"id": "sandwich", "city": "paris", "name": "Sándwich de baguette", "dish": "dish_sandwich", "parts": ["pa_baguette", "pa_verduras"], "buy": ["pa_baguette", "pa_verduras"], "price": 120, "difficulty": 1, "tag": "Para el picnic", "ingText": "Baguette y queso + Verduras", "ingIcons": ["ing_pa_baguette", "ing_pa_verduras"], "steps": ["Pon la baguette con queso.", "Añade verduras frescas.", "Sirve."]},
+  {"id": "ratatouille", "city": "paris", "name": "Ratatouille", "dish": "dish_ratatouille", "parts": ["pa_verduras_c"], "buy": ["pa_verduras"], "price": 130, "difficulty": 2, "tag": "Guiso provenzal", "ingText": "Verduras", "ingIcons": ["ing_pa_verduras"], "steps": ["Guisa las verduras en la olla.", "Sirve en sartén."]},
+  {"id": "macarons", "city": "paris", "name": "Macarons", "dish": "dish_macarons", "parts": ["pa_macaron_c"], "buy": ["pa_macaron"], "price": 110, "difficulty": 1, "tag": "Pastelería fina", "ingText": "Harina, huevo y azúcar", "ingIcons": ["ing_pa_macaron"], "steps": ["Hornea las galletas.", "Sirve en torre."]},
+  {"id": "cafe_lait", "city": "paris", "name": "Café au lait", "dish": "dish_cafe_lait", "parts": ["pa_cafe_c"], "buy": ["pa_cafe"], "price": 90, "difficulty": 1, "tag": "Café del bistró", "ingText": "Leche y café", "ingIcons": ["ing_pa_cafe"], "steps": ["Calienta leche con café.", "Sirve en taza."]},
   { id: 'ramen', name: 'Ramen', dish: 'dish_ramen', parts: ['fideos_cocidos', 'huevo'], buy: ['fideos', 'huevo'],
     price: 120, difficulty: 2, shopCost: 800, tag: 'Plato clásico japonés', ingText: 'Fideos + Huevo', ingIcons: ['ing_fideos_bowl', 'ing_caldo', 'ing_huevo'],
     steps: ['Hierve los fideos en la olla.', 'Pásalos a un plato y añade huevo.', 'Sirve caliente al pasajero.'] },
@@ -1151,43 +1233,56 @@ window.RecipesData = {
 };
 
 /* ==== js/data/levels.js ==== */
-/* ProgressionData: ciudades y niveles. Cada nivel define cuántos pasillos tiene (1 a 4). */
+/* ProgressionData: ciudades y niveles. 20 vuelos por ciudad; cada vuelo define pasillos (1 a 4), meta y menú. */
 (function () {
   const plan = [
-    // [pasillos, meta, segundos, menú]
-    [1, 5, 120, ['ramen', 'onigiri']],
-    [1, 6, 120, ['ramen', 'onigiri', 'sushi']],
-    [1, 8, 120, ['ramen', 'onigiri', 'sushi']],
-    [2, 9, 135, ['ramen', 'onigiri', 'sushi', 'burger']],
-    [2, 11, 135, ['ramen', 'onigiri', 'sushi', 'burger']],
-    [2, 12, 140, ['ramen', 'sushi', 'burger', 'tonkatsu']],
-    [3, 13, 150, ['ramen', 'onigiri', 'burger', 'tonkatsu']],
-    [3, 15, 150, ['ramen', 'sushi', 'burger', 'tonkatsu', 'okonomiyaki']],
-    [4, 16, 165, ['ramen', 'onigiri', 'sushi', 'burger', 'tonkatsu', 'okonomiyaki']],
-    [4, 18, 165, ['ramen', 'onigiri', 'sushi', 'burger', 'tonkatsu', 'okonomiyaki']]
+    // [pasillos, meta, segundos, cuántos platillos del menú]
+    [1, 5, 120, 2], [1, 6, 120, 3], [1, 7, 120, 3], [1, 8, 125, 4], [2, 9, 135, 4],
+    [2, 10, 135, 4], [2, 11, 140, 5], [2, 12, 140, 5], [3, 13, 150, 5], [3, 14, 150, 5],
+    [3, 15, 155, 6], [3, 15, 155, 6], [3, 16, 160, 6], [4, 16, 165, 6], [4, 17, 165, 6],
+    [4, 18, 170, 6], [4, 19, 170, 6], [4, 20, 175, 6], [4, 21, 180, 6], [4, 22, 180, 6]
   ];
-  const MX = { ramen: 'pozole', onigiri: 'tacos', sushi: 'chilaquiles', burger: 'concha', tonkatsu: 'tamal', okonomiyaki: 'champurrado' };
-  const NY = { ramen: 'hotdog', onigiri: 'bagel', sushi: 'milkshake', burger: 'pizza', tonkatsu: 'pancakes', okonomiyaki: 'cheesecake' };
-  const LON = { ramen: 'fishchips', onigiri: 'te', sushi: 'scones', burger: 'desayuno', tonkatsu: 'pastel_carne', okonomiyaki: 'victoria' };
-  const MAPS = { cdmx: MX, ny: NY, londres: LON };
+  /* orden en que aparecen los platillos de cada ciudad */
+  const MENU = {
+    tokio: ['ramen', 'onigiri', 'sushi', 'burger', 'tonkatsu', 'okonomiyaki'],
+    ny: ['hotdog', 'bagel', 'milkshake', 'pizza', 'pancakes', 'cheesecake'],
+    londres: ['fishchips', 'te', 'scones', 'desayuno', 'pastel_carne', 'victoria'],
+    cdmx: ['pozole', 'tacos', 'chilaquiles', 'concha', 'tamal', 'champurrado'],
+    roma: ['pizza_ro', 'gelato', 'spaghetti', 'espresso', 'lasana', 'tiramisu'],
+    paris: ['croissant', 'cafe_lait', 'sandwich', 'crepa', 'macarons', 'ratatouille'],
+    seul: ['kimchi', 'bibimbap', 'ramyeon', 'tteokbokki', 'hotteok', 'bulgogi'],
+    bangkok: ['mango_rice', 'satay', 'pad_thai', 'thai_tea', 'curry_verde', 'tom_yum'],
+    rio: ['pao_queijo', 'acai', 'feijoada', 'brigadeiro', 'coxinha', 'picanha']
+  };
   function build(cityId, hard) {
-    return plan.map((p, i) => ({
-      id: cityId + '-' + (i + 1), city: cityId, num: i + 1, aisles: p[0],
-      goal: p[1] + hard, time: p[2], menu: MAPS[cityId] ? p[3].map(r => MAPS[cityId][r]) : p[3],
-      patience: Math.max(22, 42 - i * 1.6 - hard * 2),   // segundos que aguanta un pasajero
-      spawnEvery: Math.max(2.2, 5.2 - i * 0.28 - hard * 0.3)
-    }));
+    const m = MENU[cityId];
+    return plan.map((p, i) => {
+      /* desde el vuelo 11 el menú rota para que no sea siempre igual */
+      const menu = p[3] < 6 ? m.slice(0, p[3]) : m.slice();
+      return {
+        id: cityId + '-' + (i + 1), city: cityId, num: i + 1, aisles: p[0],
+        goal: p[1] + Math.round(hard * 0.7), time: p[2], menu,
+        patience: Math.max(20, 42 - i * 1.0 - hard * 1.5),   // segundos que aguanta un pasajero
+        spawnEvery: Math.max(2.0, 5.2 - i * 0.15 - hard * 0.2)
+      };
+    });
   }
   window.CITIES = [
     { id: 'tokio', name: 'Tokio', subtitle: 'Ruta Sakura', levels: build('tokio', 0) },
     { id: 'ny', name: 'Nueva York', subtitle: 'Puente Atlántico', levels: build('ny', 1) },
     { id: 'londres', name: 'Londres', subtitle: 'Expreso Real', levels: build('londres', 2) },
-    { id: 'cdmx', name: 'Ciudad de México', subtitle: 'Ruta del Ángel', levels: build('cdmx', 3), needStars: 75, gemPrice: 60 }
+    { id: 'cdmx', name: 'Ciudad de México', subtitle: 'Ruta del Ángel', levels: build('cdmx', 3), needStars: 60, gemPrice: 60 },
+    { id: 'roma', name: 'Roma', subtitle: 'Vía Imperial', levels: build('roma', 3), needStars: 100, gemPrice: 80 },
+    { id: 'paris', name: 'París', subtitle: 'Ruta de la Luz', levels: build('paris', 4), needStars: 140, gemPrice: 100 },
+    { id: 'seul', name: 'Seúl', subtitle: 'Ruta del Palacio', levels: build('seul', 4), needStars: 180, gemPrice: 120 },
+    { id: 'bangkok', name: 'Bangkok', subtitle: 'Río Dorado', levels: build('bangkok', 5), needStars: 220, gemPrice: 140 },
+    { id: 'rio', name: 'Río de Janeiro', subtitle: 'Ruta del Carnaval', levels: build('rio', 5), needStars: 260, gemPrice: 160 }
   ];
   window.Levels = {
     city(id) { return CITIES.find(c => c.id === id); },
     get(id) { for (const c of CITIES) { const l = c.levels.find(x => x.id === id); if (l) return l; } return null; },
-    cityOpen(c) { return !c.needStars || (Player.s.cityUnlock || {})[c.id] || ['tokio','ny','londres'].reduce((s, k) => s + Player.cityStars(k), 0) >= c.needStars; },
+    starsTotal() { return CITIES.reduce((s, c) => s + Player.cityStars(c.id), 0); },
+    cityOpen(c) { return !c.needStars || (Player.s.cityUnlock || {})[c.id] || this.starsTotal() >= c.needStars; },
     next(l) { const c = this.city(l.city); return c.levels[l.num] || null; }
   };
 })();
@@ -1210,7 +1305,17 @@ window.SEATS = (function () {
   }));
   return out;
 })();
-window.CABINS = { tokio: ['cab_A', 'cab_C', 'cab_D', 'cab_B'], ny: ['cab_ny', 'cab_C', 'cab_D', 'cab_ny'], londres: ['cab_londres', 'cab_C', 'cab_D', 'cab_londres'], cdmx: ['cab_cdmx', 'cab_C', 'cab_D', 'cab_cdmx'] };
+window.CABINS = {
+  tokio: ['cab_A', 'cab_C', 'cab_D', 'cab_B'],
+  ny: ['cab_ny', 'cab_ny_d', 'cab_ny_n', 'cab_C'],
+  londres: ['cab_londres', 'cab_londres_d', 'cab_londres_n', 'cab_D'],
+  cdmx: ['cab_cdmx', 'cab_cdmx_d', 'cab_cdmx_n', 'cab_cdmx'],
+  roma: ['cab_roma', 'cab_roma_d', 'cab_roma_n', 'cab_roma'],
+  paris: ['cab_paris', 'cab_paris_d', 'cab_paris_n', 'cab_paris'],
+  seul: ['cab_seul', 'cab_seul_d', 'cab_seul_n', 'cab_seul'],
+  bangkok: ['cab_bangkok', 'cab_bangkok_d', 'cab_bangkok_n', 'cab_bangkok_d2'],
+  rio: ['cab_rio', 'cab_rio_d', 'cab_rio_n', 'cab_rio']
+};
 
 /* ==== js/data/daily.js ==== */
 /* Reto diario: el mismo vuelo para todos los jugadores cada día (se arma con la fecha). */
@@ -1319,9 +1424,9 @@ window.Player = (function () {
       { id: 'horno', name: 'Horno Turbo', img: 'up_horno', desc: 'La freidora cocina 10% más rápido por nivel', base: 1200, max: 5 }
     ],
     ingredientes: [
-      { id: 'fideos', name: 'Fideos Artesanales', img: 'dish_ramen', desc: '+3 monedas por cada ramen, por nivel', base: 900, max: 5 },
-      { id: 'pescado', name: 'Pescado Fresco', img: 'dish_sushi', desc: '+3 monedas por cada sushi, por nivel', base: 1100, max: 5 },
-      { id: 'res', name: 'Carne Wagyu', img: 'dish_burger', desc: '+3 monedas por cada hamburguesa, por nivel', base: 1300, max: 5 }
+      { id: 'fideos', name: 'Ingredientes Frescos', img: 'ing_huevo', desc: '+3 monedas en todos los platillos, por nivel', base: 1100, max: 5 },
+      { id: 'pescado', name: 'Especias Secretas', img: 'ing_chile', desc: 'Platillos pagan +6% por nivel', base: 1300, max: 5 },
+      { id: 'res', name: 'Despensa Grande', img: 'st_plato', desc: 'Experiencia +5% por nivel', base: 1000, max: 5 }
     ],
     aeronave: [
       { id: 'asientos', name: 'Asientos Cómodos', img: 'up_asiento', desc: 'Pasajeros +7% de paciencia por nivel', base: 1800, max: 5 },
@@ -1331,15 +1436,17 @@ window.Player = (function () {
     habilidades: [
       { id: 'sonrisa', name: 'Sonrisa Hospitalaria', img: 'ic_star', desc: 'Propinas +10% por nivel', base: 1300, max: 5 },
       { id: 'reflejos', name: 'Reflejos de Chef', img: 'ic_clock', desc: 'La comida tarda +1.5 s más en quemarse por nivel', base: 1000, max: 5 },
-      { id: 'memoria', name: 'Buena Memoria', img: 'ic_book', desc: '2 ⭐ aunque se enoje 1 pasajero más, por nivel', base: 1600, max: 3 }
+      { id: 'memoria', name: 'Buena Memoria', img: 'ic_book', desc: '2 ⭐ aunque se enoje 1 pasajero más, por nivel', base: 1600, max: 3 },
+      { id: 'combo', name: 'Ritmo de Cocina', img: 'ic_clock', desc: 'El combo dura +1 s más entre entregas, por nivel', base: 1400, max: 4 },
+      { id: 'vip', name: 'Imán de VIPs', img: 'ic_trophy', desc: '+4% de pasajeros VIP (pagan doble), por nivel', base: 1800, max: 5 }
     ]
   };
   const seedStars = (arr) => arr;
   /* jugador nuevo: arranca desde cero (el ranking es real) */
   const DEFAULT = {
     level: 1, xp: 0, coins: 300, gems: 20,
-    stars: { tokio: Array(10).fill(0), ny: Array(10).fill(0), londres: Array(10).fill(0), cdmx: Array(10).fill(0) },
-    upg: { estufa: 0, cafetera: 0, horno: 0, fideos: 0, pescado: 0, res: 0, asientos: 0, carrito: 0, avion: 0, sonrisa: 0, reflejos: 0, memoria: 0 },
+    stars: {},
+    upg: { combo: 0, vip: 0, estufa: 0, cafetera: 0, horno: 0, fideos: 0, pescado: 0, res: 0, asientos: 0, carrito: 0, avion: 0, sonrisa: 0, reflejos: 0, memoria: 0 },
     owned: { ramen: true, sushi: true, onigiri: true, burger: true, tonkatsu: true, okonomiyaki: true },
     decor: {},
     daily: { day: 1, claimedDay: 0, lastClaim: null },
@@ -1370,7 +1477,7 @@ window.Player = (function () {
     cityStars(id) { return (s.stars[id] || []).reduce((a, b) => a + b, 0); },
     levelStars(l) { return (s.stars[l.city] || [])[l.num - 1] || 0; },
     unlocked(l) { return l.num === 1 || api.levelStars(Levels.city(l.city).levels[l.num - 2]) > 0; },
-    setStars(l, n) { const a = s.stars[l.city] || (s.stars[l.city] = Array(10).fill(0)); a[l.num - 1] = Math.max(a[l.num - 1] || 0, n); save(); },
+    setStars(l, n) { const a = s.stars[l.city] || (s.stars[l.city] = Array(20).fill(0)); a[l.num - 1] = Math.max(a[l.num - 1] || 0, n); save(); },
     setBest(l, score) { s.best = s.best || {}; if (score > (s.best[l.id] || 0)) { s.best[l.id] = score; save(); } },
     /* puntos de chef = suma de tu mejor puntuación en cada vuelo */
     chefPoints() { return Object.values(s.best || {}).reduce((a, b) => a + b, 0); },
@@ -1424,7 +1531,7 @@ window.Orders = (function () {
           o.t -= dt;
           if (o.t <= 0 && o.state !== 'pensando') { o.state = 'pensando'; o.recipe = null; o.pat = 100; o.t = rnd(2, 6); }
         } else {
-          o.pat -= dt * 100 / cfg.patience;
+          o.pat -= dt * 100 / cfg.patience * (o.vip ? 1.35 : 1) * (cfg.turb || 1);
           if (o.pat <= 0) { o.state = 'enojado'; o.t = 1.4; lost++; }
         }
       }
@@ -1437,6 +1544,9 @@ window.Orders = (function () {
           if (free.length) {
             const o = free[Math.floor(Math.random() * free.length)];
             o.state = 'pendiente'; o.recipe = cfg.menu[Math.floor(Math.random() * cfg.menu.length)]; o.pat = 100;
+            /* pasajero VIP: paga doble pero se desespera más rápido (desde el vuelo 3) */
+            o.vip = (cfg.num || 3) >= 3 && Math.random() < 0.10 + 0.04 * Player.upgLevel('vip');
+            if (o.vip) this.newVip = o;
           }
         }
       }
@@ -1469,7 +1579,9 @@ window.Kitchen = (function () {
 
   function cfg() {
     return {
-      aisles: L.aisles, menu: L.menu, spawnEvery: L.spawnEvery,
+      aisles: L.aisles, menu: L.menu, spawnEvery: L.spawnEvery, num: L.daily ? 8 : L.num,
+      /* turbulencia: amarilla x1.5, roja x2 de desesperación */
+      turb: st && st.tb ? (st.tb.kind === 'r' ? 2 : 1.5) : 1,
       patience: L.patience * (1 + 0.07 * (up('asientos') - 1 + up('cafetera')) + SHOP.bonus('pat'))
     };
   }
@@ -1491,9 +1603,45 @@ window.Kitchen = (function () {
       plates: Array.from({ length: level.plates || 3 + up('carrito') + SHOP.bonus('plate') }, () => ({ parts: [], dish: null })),
       ings
     };
+    st.el = 0; st.turbs = planTurb(level, st.total); st.tb = null;
     Orders.create(level); Music.unduck();
     cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
     emit('tick', st);
+  }
+  /* turbulencias: amarilla (suave) desde el vuelo 6; roja (fuerte) se suma desde el vuelo 11 */
+  function planTurb(level, T) {
+    const n = level.daily ? 8 : level.num, r = (a, b) => (a + Math.random() * (b - a)) * T, out = [];
+    if (n >= 11) { const yFirst = Math.random() < 0.5; out.push({ kind: 'y', at: r(yFirst ? 0.2 : 0.6, yFirst ? 0.4 : 0.78) }, { kind: 'r', at: r(yFirst ? 0.6 : 0.2, yFirst ? 0.78 : 0.4) }); }
+    else if (n >= 6) out.push({ kind: 'y', at: r(0.3, 0.7) });
+    return out;
+  }
+  const TURB = 8;
+  function turbulence(dt) {
+    st.el += dt;
+    for (const t of st.turbs) {
+      if (!t.warned && st.el >= t.at - 2) { t.warned = true; emit('event', { turb: 'warn', kind: t.kind }); Sfx.play('buzz'); }
+      if (!t.done && !st.tb && st.el >= t.at) {
+        t.done = true;
+        st.tb = { kind: t.kind, end: st.el + TURB, lost0: st.lost, dropAt: t.kind === 'r' ? st.el + 2 + Math.random() * 5 : 0 };
+        emit('event', { turb: 'start', kind: t.kind });
+      }
+    }
+    const tb = st.tb; if (!tb) return;
+    /* turbulencia roja: un plato listo puede caerse (65%, máximo uno) */
+    if (tb.dropAt && st.el >= tb.dropAt) {
+      tb.dropAt = 0;
+      const full = st.plates.map((p, i) => p.dish ? i : -1).filter(i => i >= 0);
+      if (full.length && Math.random() < 0.65) {
+        const i = full[Math.floor(Math.random() * full.length)];
+        st.plates[i] = { parts: [], dish: null }; if (st.sel === i) st.sel = -1;
+        Sfx.play('buzz'); emit('event', { turb: 'drop', i, msg: '¡Se cayó un plato con la turbulencia!' }); sync();
+      }
+    }
+    if (st.el >= tb.end) {
+      const ok = st.lost === tb.lost0, bonus = ok ? (tb.kind === 'r' ? 80 : 40) : 0;
+      if (ok) st.coins += bonus;
+      st.tb = null; emit('event', { turb: 'end', kind: tb.kind, ok, bonus });
+    }
   }
   function loop(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -1501,12 +1649,13 @@ window.Kitchen = (function () {
     if (!st.over) raf = requestAnimationFrame(loop);
   }
   function update(dt) {
-    st.time -= dt;
+    st.time -= dt; turbulence(dt);
     for (const s of st.stations) {
       if (s.status === 'cook') { s.p += dt / (cookTime(s.type) * (1 - SHOP.bonus('cook'))); if (s.p >= 1) { s.p = 1; s.status = 'ready'; s.t = 0; Sfx.play('ready'); } }
       else if (s.status === 'ready') { s.t += dt; if (s.t > 7 + 1.5 * up('reflejos')) { s.status = 'burnt'; s.item = 'quemado'; emit('event', { msg: '¡Se quemó en la ' + STATIONS[s.type].name.toLowerCase() + '!' }); Sfx.play('buzz'); } }
     }
     const lost = Orders.tick(dt, cfg());
+    if (Orders.newVip) { const o = Orders.newVip; Orders.newVip = null; emit('event', { vipIn: o }); }
     if (lost) { st.lost += lost; Sfx.play('angry'); emit('event', { msg: lost > 1 ? 'Pasajeros molestos' : 'Un pasajero se molestó' }); }
     sync();
     if (st.served >= L.goal) finish();
@@ -1597,14 +1746,19 @@ window.Kitchen = (function () {
   };
   function serve(o, i) {
     const r = RecipesData.get(o.recipe);
-    const bonus = { ramen: up('fideos'), sushi: up('pescado'), burger: up('res') }[r.id] || 0;
+    const bonus = up('fideos');   // Ingredientes Frescos: aplica a todos los platillos
     const tip = Math.round(o.pat / 100 * 12 * (1 + 0.1 * up('sonrisa') + SHOP.bonus('tip')));
     /* economía: cada platillo paga ~30% de su precio de carta + propina + mejoras */
-    const gain = Math.round(r.price * 0.3 * (1 + SHOP.bonus('price'))) + tip + bonus * 3 + ((Player.s.recipeLv || {})[r.id] || 0) * 8;
+    let gain = Math.round(r.price * 0.3 * (1 + SHOP.bonus('price') + 0.06 * up('pescado'))) + tip + bonus * 3 + ((Player.s.recipeLv || {})[r.id] || 0) * 8;
     st.plates[i] = { parts: [], dish: null }; if (st.sel === i) st.sel = -1;
+    /* combo: entregas seguidas (menos de 6 s entre una y otra) suben el multiplicador hasta x2 */
+    const now = performance.now() / 1000, win = 6 + up('combo');
+    st.combo = (st.lastServe && now - st.lastServe < win) ? Math.min(10, (st.combo || 1) + 1) : 1; st.lastServe = now;
+    const mult = (1 + Math.min(1, (st.combo - 1) * 0.1)) * (o.vip ? 2 : 1);
+    gain = Math.round(gain * mult);
     Orders.deliver(o); st.served++; st.coins += gain; st.score += gain * 6 + Math.round(o.pat) * 3;
     Player.s.stats.served++;
-    Sfx.play('serve'); emit('event', { serve: true, o, gain });
+    Sfx.play('serve'); emit('event', { serve: true, o, gain, combo: st.combo, vip: o.vip });
     sync(); emit('tick', st);
   }
   function finish() {
@@ -1620,7 +1774,7 @@ window.Kitchen = (function () {
     else { if (won) Player.setStars(L, stars); Player.setBest(L, st.score); }
     if (won) st.coins += 40 * stars;   // premio por estrellas al aterrizar
     Player.addCoins(st.coins); Player.addGems(gems);
-    const levelUp = Player.addXP(Math.round((won ? 30 + stars * 10 : 10) * (1 + SHOP.bonus('xp'))));
+    const levelUp = Player.addXP(Math.round((won ? 30 + stars * 10 : 10) * (1 + SHOP.bonus('xp') + 0.05 * up('res'))));
     Sfx.play(won ? 'win' : 'lose');
     Music.duck(0.12, 2500);
     emit('end', { won, stars, gems, dailyPrize, coins: st.coins, score: st.score, served: st.served, lost: st.lost, level: L, levelUp });
@@ -1820,12 +1974,12 @@ window.UI = (function () {
   }
   /* fondos extendidos a lo ancho (cel acostado): nombre_w.png cubre 2600×1168 con el diseño de 1776 al centro */
   const WIDE = new Set(['bg_menu', 'bg_map', 'lobby', 'bg_results', 'panel_tokio', 'panel_cdmx', 'panel_ny', 'panel_londres', 'cab_A', 'cab_B', 'cab_C', 'cab_D', 'cab_ny', 'cab_londres', 'cab_cdmx']);
-  const wide = (n) => WIDE.has(n) ? n + '_w' : null;
+  const wide = (n) => (WIDE.has(n) || /^(cab_|panel_)/.test(n)) ? n + '_w' : null;
   function setBg(sec, name) {
     const w = wide(name), f = sec.querySelector('.bgfill'), g = sec.querySelector('.bgwide'), b = sec.querySelector('.bg');
     if (f) f.src = A(w || name);
     if (g) { g.style.display = w ? '' : 'none'; if (w) g.src = A(w); }
-    if (b) { b.style.display = w ? 'none' : ''; b.src = A(name); }
+    if (b) { b.style.display = w ? 'none' : ''; if (!w) b.src = A(name); }
     $('#backdrop').src = A(w || name);
   }
   function register(name, bg, show) {
@@ -1930,21 +2084,25 @@ window.UI = (function () {
   /* ===================== MAPA ===================== */
   const mapa = register('mapa', 'bg_map', () => { mapHud(); renderMap(); });
   const mapHud = chud('mapa', { title: 'Mapa de Destinos' });
-  const cityEls = CITIES.map((c, i) => {
-    const b = el('button', { class: 'city', 'data-c': c.id, style: { left: (150 + i * 390) + 'px' } }, `<img src="${A('city_' + c.id)}" alt=""><span class="nm">${c.name}</span><span class="meta"></span><span class="lk" style="display:none"><img src="${A('ic_lock')}" alt=""><span></span></span>`);
+  /* mapa del mundo con un pin por ciudad (coordenadas en el escenario 1776×1168) */
+  const PIN = { tokio: [1453, 558, 'r'], seul: [1400, 543, 'l'], bangkok: [1276, 679, 'l'], londres: [814, 496, 'l'], paris: [829, 520, 'b'],
+    roma: [887, 551, 'r'], ny: [462, 551, 'l'], cdmx: [355, 653, 'l'], rio: [604, 834, 'r'] };
+  mapa.appendChild(el('img', { class: 'worldmap', src: A('worldmap'), alt: '' }));
+  const cityEls = CITIES.map((c) => {
+    const [x, y, side] = PIN[c.id];
+    const b = el('button', { class: 'pin pin-' + side, 'data-c': c.id, style: { left: x + 'px', top: y + 'px' } },
+      `<i class="dot"></i><span class="tag"><b>${c.name}</b><small class="meta"></small></span>`);
     b.onclick = () => { Sfx.play('click'); if (!Levels.cityOpen(c)) {
-      if (c.gemPrice) return confirmGems('Abrir ' + c.name, 'city_' + c.id, 'Junta ' + c.needStars + ' ⭐ en las otras ciudades o ábrela ya con gemas.', c.gemPrice, () => { P.s.cityUnlock = P.s.cityUnlock || {}; P.s.cityUnlock[c.id] = true; P.save(); toast('¡' + c.name + ' abierta!'); renderMap(); mapHud(); });
-      Sfx.play('buzz'); return toast('Junta ' + c.needStars + ' estrellas en las otras ciudades'); } openCity(c.id); };
+      if (c.gemPrice) return confirmGems('Abrir ' + c.name, 'city_' + c.id, 'Junta ' + c.needStars + ' ⭐ en total o ábrela ya con gemas.', c.gemPrice, () => { P.s.cityUnlock = P.s.cityUnlock || {}; P.s.cityUnlock[c.id] = true; P.save(); toast('¡' + c.name + ' abierta!'); renderMap(); mapHud(); });
+      Sfx.play('buzz'); return toast('Junta ' + c.needStars + ' estrellas'); } openCity(c.id); };
     mapa.appendChild(b); return b;
   });
   function renderMap() {
-    const others = ['tokio', 'ny', 'londres'].reduce((s, k) => s + P.cityStars(k), 0);
+    const tot = Levels.starsTotal();
     CITIES.forEach((c, i) => {
       const b = cityEls[i], open = Levels.cityOpen(c);
       b.classList.toggle('lock', !open);
-      b.querySelector('.meta').innerHTML = `<img src="${A('ic_star')}" style="width:36px;height:36px" alt="">${P.cityStars(c.id)} / 30`;
-      const lk = b.querySelector('.lk'); lk.style.display = open ? 'none' : 'flex';
-      lk.querySelector('span').textContent = 'Faltan ' + Math.max(0, c.needStars - others) + ' ★';
+      b.querySelector('.meta').innerHTML = open ? `⭐ ${P.cityStars(c.id)}/${c.levels.length * 3}` : `🔒 ${Math.max(0, c.needStars - tot)} ⭐`;
     });
   }
 
@@ -1954,15 +2112,16 @@ window.UI = (function () {
     const lvls = c.levels;
     if (!pick) { const firstOpen = lvls.find(l => P.unlocked(l) && P.levelStars(l) < 3) || lvls[0]; pick = firstOpen; }
     cityLevel = pick;
-    $('#city-title').textContent = c.name + ' — ' + c.subtitle;
+    $('#city-title').textContent = c.name;
+    $('#city-card').innerHTML = `<img src="${A('city_' + cid)}" alt=""><b>${c.name}</b><span>${c.subtitle}</span><span class="cst">⭐ ${P.cityStars(cid)} / ${lvls.length * 3}</span>`;
     $('#city-grid').innerHTML = lvls.map(l => {
       const lock = !P.unlocked(l);
       const aisles = Array.from({ length: l.aisles }, () => '<i></i>').join('');
       return `<button class="lv ${lock ? 'lock' : ''} ${l === pick ? 'on' : ''}" data-lv="${l.id}">
-        <b>${lock ? `<img src="${A('ic_lock')}" style="width:56px;height:56px" alt="">` : l.num}</b>
-        <span class="st">${stars(P.levelStars(l), 34)}</span><span class="ai">${aisles}</span></button>`;
+        <b>${lock ? `<img src="${A('ic_lock')}" style="width:44px;height:44px" alt="">` : l.num}</b>
+        <span class="st">${stars(P.levelStars(l), 24)}</span><span class="ai">${aisles}</span></button>`;
     }).join('');
-    const menuIcons = pick.menu.map(r => `<img src="${A(RecipesData.get(r).dish)}" alt="${RecipesData.get(r).name}" style="height:72px">`).join('');
+    const menuIcons = pick.menu.map(r => `<img src="${A(RecipesData.get(r).dish)}" alt="${RecipesData.get(r).name}" style="height:64px">`).join('');
     $('#city-detail').innerHTML = `<div><div class="dt">Vuelo ${pick.num} · ${pick.aisles} ${pick.aisles > 1 ? 'pasillos' : 'pasillo'}</div>
       <div class="dd">Meta: ${pick.goal} pasajeros · ${pick.time} s</div></div><div class="menuic">${menuIcons}</div>`;
     $('#city-go').disabled = !P.unlocked(pick);
@@ -1976,7 +2135,7 @@ window.UI = (function () {
   });
   window.Screens = { openCity, startLevel };
   /* ===================== PERFIL ===================== */
-  const CITYN = { tokio: 'Tokio', ny: 'Nueva York', londres: 'Londres', cdmx: 'CDMX' };
+  
   function pct(x) { return '+' + Math.round(x * 100) + '%'; }
   function openProfile() {
     const st = P.s.stats, up = (id) => P.upgLevel(id);
@@ -1990,12 +2149,12 @@ window.UI = (function () {
     const plates = 3 + up('carrito') + SHOP.bonus('plate');
     $('#pf-left').innerHTML = `
       <div class="pf-me"><img src="${A(SHOP.uniform() || 'avatar')}" alt=""><div><b>${(P.s.alias || 'Sin apodo').replace(/</g, '')}</b><span>Nivel ${P.s.level}</span><span class="xp"><i style="width:${P.s.xp}%"></i></span></div></div>
-      <div class="pf-row"><span><img src="${A('ic_coin')}" alt="">${fmt(P.s.coins)}</span><span><img src="${A('ic_gem')}" alt="">${P.s.gems}</span><span><img src="${A('ic_star')}" alt="">${P.totalStars()}/120</span></div>
+      <div class="pf-row"><span><img src="${A('ic_coin')}" alt="">${fmt(P.s.coins)}</span><span><img src="${A('ic_gem')}" alt="">${P.s.gems}</span><span><img src="${A('ic_star')}" alt="">${P.totalStars()}/${CITIES.length * 60}</span></div>
       <div class="pf-h">Récord</div>
       <div class="pf-stats">
         <div><b>${fmt(P.chefPoints())}</b>puntos de chef</div><div><b>${st.flights}</b>vuelos</div>
         <div><b>${fmt(st.served)}</b>platillos servidos</div><div><b>${st.flawless}</b>vuelos perfectos</div>
-        <div><b>${st.dailyWins || 0}</b>retos ganados</div><div><b>${CITIES.filter(c => Levels.cityOpen(c)).length}/4</b>ciudades</div>
+        <div><b>${st.dailyWins || 0}</b>retos ganados</div><div><b>${CITIES.filter(c => Levels.cityOpen(c)).length}/${CITIES.length}</b>ciudades</div>
       </div>
       <div class="pf-h">Bonos activos</div>
       <div class="pf-bon">${bon.map(b => `<span>${b[0]} <b>${pct(b[1])}</b></span>`).join('')}<span>Platos en barra <b>${plates}</b></span>${up('avion') ? `<span>Tiempo extra <b>+${10 * up('avion')} s</b></span>` : ''}</div>
@@ -2053,6 +2212,11 @@ window.UI = (function () {
   /* ===================== PANELES POR CIUDAD (Recetas, Recompensas, Logros) ===================== */
   /* geometría del pergamino en cada fondo: ribbon = centro del listón, box = área crema útil */
   const PANEL = {
+    roma: { rib: [888, 180, 646], box: [400, 295, 976, 606] },
+    rio: { rib: [882, 281, 729], box: [400, 341, 976, 517] },
+    bangkok: { rib: [887, 226, 664], box: [400, 286, 976, 628] },
+    seul: { rib: [895, 241, 669], box: [400, 301, 976, 604] },
+    paris: { rib: [869, 144, 897], box: [400, 204, 976, 826] },
     tokio: { rib: [890, 186, 547], box: [464, 284, 848, 618] },
     cdmx: { rib: [888, 268, 400], box: [400, 364, 976, 518] },
     ny: { rib: [886, 258, 432], box: [400, 322, 976, 580] },
@@ -2255,7 +2419,7 @@ window.UI = (function () {
   mej.appendChild(el('div', { class: 'patch', id: 'mejoras-gems', style: { left: '1497px', top: '30px', width: '66px', height: '62px', background: '#281b42', fontSize: '30px' }, class: 'patch num', 'data-base': 30 }));
   hot('mejoras', 'home', () => go(UI.prev === 'pausa' ? 'mapa' : 'menu'), { x: 1645, y: 18, w: 104, h: 90 });
   const TABICON = { cocina: 'up_estufa', ingredientes: 'ing_huevo', aeronave: 'plane', habilidades: 'ic_star' };
-  const TABNAME = { cocina: 'Cocina', ingredientes: 'Ingredientes', aeronave: 'Aeronave', habilidades: 'Habilidades' };
+  const TABNAME = { cocina: 'Cocina', ingredientes: 'Despensa', aeronave: 'Aeronave', habilidades: 'Habilidades' };
   const tv = el('div', { class: 'tabs-v px-dark' }); mej.appendChild(tv);
   Object.keys(TABNAME).forEach(k => {
     const b = el('button', { class: 'tab', 'data-t': k }, `<img src="${A(TABICON[k])}" alt="">${TABNAME[k]}`);
@@ -2362,7 +2526,7 @@ window.UI = (function () {
       });
       scards.style.gridTemplateColumns = 'repeat(6,minmax(0,1fr))'; scards.style.gridTemplateRows = ''; scards.classList.add('dense', 'scroll');
     } else if (shopTab === 'mejoras') {
-      const SEC = { cocina: 'Cocina', aeronave: 'Avión', habilidades: 'Habilidades', ingredientes: 'Ingredientes' };
+      const SEC = { cocina: 'Cocina', aeronave: 'Avión', habilidades: 'Habilidades', ingredientes: 'Despensa' };
       cards = Object.keys(SEC).map(k => `<div class="shop-sec">${SEC[k]}</div>` + P.UPGRADES[k].map(upgCard).join(''));
       scards.style.gridTemplateColumns = 'repeat(3,1fr)'; scards.style.gridTemplateRows = ''; scards.classList.add('dense', 'scroll');
     } else if (shopTab === 'decoracion') {
@@ -2470,6 +2634,9 @@ window.UI = (function () {
   /* si sales de la app a media partida, se pausa sola */
   document.addEventListener('visibilitychange', () => { if (document.hidden && UI.current === 'kitchen' && Kitchen.state && !Kitchen.state.over && !Kitchen.state.paused && !document.querySelector('.modal.on')) openPause(); });
   scr.appendChild(khud);
+  scr.appendChild(el('div', { id: 'combo', class: 'combo' }));
+  const turbSign = el('div', { id: 'turb', class: 'turb' }); scr.appendChild(turbSign);
+  const vflash = el('div', { class: 'vflash' }); scr.appendChild(vflash);
   const galley = el('div', { id: 'galley' }); scr.appendChild(galley);
 
   /* ---------- Pausa: panel de tu mockup sobre la cocina ---------- */
@@ -2491,7 +2658,7 @@ window.UI = (function () {
 
   function buildGalley() {
     const s = Kitchen.state, L = Kitchen.level;
-    const aisleBtns = Array.from({ length: 4 }, (_, a) => `<button class="aisle-btn" data-act="aisle" data-i="${a}" ${a >= L.aisles ? 'disabled style="opacity:.25"' : ''}>${a + 1}<span class="badge" style="display:none"></span></button>`).join('');
+    const aisleBtns = Array.from({ length: 4 }, (_, a) => `<button class="aisle-btn" data-act="aisle" data-i="${a}" ${a >= L.aisles ? 'disabled style="opacity:.25"' : ''}>${a + 1}<span class="badge" style="display:none"></span><img class="vipb" src="${A('ic_crown')}" alt="VIP" style="display:none"></button>`).join('');
     galley.innerHTML = `
       <button class="book-btn" data-act="book" aria-label="Cómo se prepara"><img src="${A('ic_book')}" alt="">Recetas</button>
       <div class="gbox" id="aisles" style="${L.aisles === 1 ? 'display:none' : ''}"><span class="glabel">PASILLOS</span>${aisleBtns}</div>
@@ -2635,6 +2802,8 @@ window.UI = (function () {
     $('#kitchen-coins').textContent = Player.fmt(Player.s.coins + s.coins);
     $('#kitchen-gems').textContent = Player.s.gems;
     UI.fitAll(scr);
+    scr.classList.toggle('turb-y', !!(s.tb && s.tb.kind === 'y' && !s.paused));
+    scr.classList.toggle('turb-r', !!(s.tb && s.tb.kind === 'r' && !s.paused));
     // pasajeros del pasillo activo
     people.innerHTML = Orders.aisles[s.aisle].map((o, i) => {
       const seat = SEATS[i], P = PASSENGERS[o.look], active = Orders.ACTIVE.includes(o.state);
@@ -2652,9 +2821,9 @@ window.UI = (function () {
         : `<img class="dish" src="${A(RecipesData.get(o.recipe || 'ramen').dish)}" alt="${o.recipe ? RecipesData.get(o.recipe).name : ''}">`;
       const tag = { preparando: 'PREPARANDO', listo: '¡LISTO!', entregado: 'ENTREGADO', enojado: '¡QUÉ LENTO!' }[o.state] || '';
       const z = 6 - seat.row * 2;
-      const bubble = o.state === 'pensando' ? '' : `<span class="bubble ${seat.side} ${o.state} ${active && o.pat < 30 ? 'urgent' : ''}" style="left:${bx}px;top:${by}px;width:${bs}px;height:${bs}px;z-index:${20 + z}">
+      const bubble = o.state === 'pensando' ? '' : `<span class="bubble ${seat.side} ${o.state} ${active && o.pat < 30 ? 'urgent' : ''} ${o.vip && active ? 'vip' : ''}" style="left:${bx}px;top:${by}px;width:${bs}px;height:${bs}px;z-index:${20 + z}">
           <span class="pbar"><i style="height:${active ? Math.max(0, o.pat) : 0}%;background:${pc}"></i></span>
-          <span class="bb">${body}${tag ? `<span class="state">${tag}</span>` : ''}</span></span>`;
+          <span class="bb">${o.vip && active ? `<img class="crown" src="${A('ic_crown')}" alt=""><i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i>` : ''}${body}${tag ? `<span class="state">${tag}</span>` : ''}</span></span>`;
       return `<button class="pax ${o.state} ${drag && drag.moved && active && o.recipe === drag.dish ? 'want' : ''}" data-act="bubble" data-a="${s.aisle}" data-i="${i}" data-r="${active && o.recipe ? o.recipe : ''}" aria-label="${P.name}${o.recipe && active ? ': quiere ' + RecipesData.get(o.recipe).name : ''}">
         <img src="${A(sprite)}" alt="" style="left:${Math.round(x)}px;top:${Math.round(top)}px;width:${w}px;height:${h}px;z-index:${5 + z};${seat.side === 'R' ? 'scale:-1 1' : ''}">${bubble}</button>`;
     }).join('');
@@ -2667,6 +2836,7 @@ window.UI = (function () {
       const bd = btn.querySelector('.badge');
       bd.style.display = actv.length && a !== s.aisle ? 'block' : 'none'; bd.textContent = actv.length;
       bd.classList.toggle('ready', ready); btn.classList.toggle('urgent', urgent && a !== s.aisle);
+      btn.querySelector('.vipb').style.display = a !== s.aisle && actv.some(o => o.vip) ? 'block' : 'none';
     });
     // estaciones
     galley.querySelectorAll('[data-sid]').forEach((elx) => {
@@ -2688,6 +2858,33 @@ window.UI = (function () {
     });
   }
   Kitchen.on('tick', () => { if (UI.current === 'kitchen') render(); });
+  /* aviso de primera vez para VIP, turbulencia amarilla y roja: pausa y explica */
+  const TIPS = {
+    vip: { t: '¡Pasajero VIP!', art: () => `<img src="${A('ic_crown')}" alt="">`, li: [
+      'Su burbuja es <b>dorada</b> y trae corona.', 'Paga <b>el doble</b> de monedas.', 'Se desespera <b>más rápido</b>: atiéndelo primero.',
+      'Si está en otro pasillo, verás la 👑 en el botón del pasillo.', 'Con la mejora <b>Imán de VIPs</b> llegan más.'] },
+    y: { t: 'Turbulencia amarilla', art: () => '⚠️', li: [
+      'Es una turbulencia <b>suave</b> de 8 segundos.', 'Los pasajeros se desesperan <b>un poco más rápido</b>.',
+      'Las estaciones siguen cocinando: buen momento para adelantar comida.', 'Si nadie se enoja, ganas <b>+40 monedas</b> de “¡Buen manejo!”.'] },
+    r: { t: '¡Turbulencia roja!', art: () => '⚠️', li: [
+      'Es <b>fuerte</b>: la cabina se sacude 8 segundos.', 'Los pasajeros se desesperan <b>el doble</b> de rápido.',
+      'Un plato <b>ya listo</b> se puede caer: entrégalos rápido.', 'Si nadie se enoja, ganas <b>+80 monedas</b> de “¡Buen manejo!”.'] }
+  };
+  let tipOpen = false;
+  function firstTip(k) {
+    const seen = Player.s.tipsSeen = Player.s.tipsSeen || {};
+    if (seen[k] || tipOpen || document.querySelector('.modal.on')) return false;
+    seen[k] = true; Player.save(); tipOpen = true; Kitchen.A.pause(); $('#toast').classList.remove('on');
+    const T = TIPS[k];
+    $('#tip-title').textContent = T.t; $('#tip-art').className = 'tip-art ' + k; $('#tip-art').innerHTML = T.art();
+    $('#tip-list').innerHTML = T.li.map(x => `<li>${x}</li>`).join('');
+    setTimeout(() => { modal('m-tip'); UI.fitAll($('#m-tip')); }, 250);
+    return true;
+  }
+  $('#tip-go').addEventListener('click', () => { Sfx.play('click'); modal('m-tip', false); tipOpen = false; Kitchen.A.resume(); });
+  function showTurb(k, t, sub) { turbSign.className = 'turb on ' + k; turbSign.innerHTML = `<b>${t}</b><span>${sub}</span>`; }
+  function hideTurb() { turbSign.className = 'turb'; }
+  Kitchen.on('end', hideTurb);
   /* revivir: +30 s por gemas, una vez por vuelo */
   Kitchen.on('revive', (st) => {
     $('#rv-txt').textContent = 'Llevas ' + st.served + ' de ' + Kitchen.level.goal + ' pasajeros';
@@ -2697,12 +2894,27 @@ window.UI = (function () {
   $('#rv-yes').addEventListener('click', () => { if (Kitchen.A.revive()) { Sfx.play('coin'); modal('m-revive', false); toast('¡+30 segundos!'); } else { Sfx.play('buzz'); toast('Te faltan gemas'); } });
   $('#rv-no').addEventListener('click', () => { Sfx.play('click'); modal('m-revive', false); Kitchen.A.giveUp(); });
   Kitchen.on('event', (e) => {
+    if (e.vipIn) {
+      vflash.classList.remove('go'); void vflash.offsetWidth; vflash.classList.add('go'); Sfx.play('ready');
+      if (!firstTip('vip')) toast(e.vipIn.aisle === Kitchen.state.aisle ? '¡Llegó un pasajero VIP! Paga doble' : '¡VIP en el pasillo ' + (e.vipIn.aisle + 1) + '!', 1500);
+    }
+    if (e.turb) {
+      const k = e.kind;
+      if (e.turb === 'warn') firstTip(k);
+      if (e.turb === 'warn') showTurb(k, k === 'r' ? '⚠️ ¡TURBULENCIA FUERTE!' : '⚠️ Turbulencia', k === 'r' ? 'Cuida tus platos listos' : 'Abróchense los cinturones', 0);
+      if (e.turb === 'start') { showTurb(k, k === 'r' ? '⚠️ ¡TURBULENCIA FUERTE!' : '⚠️ Turbulencia', 'Los pasajeros se desesperan ' + (k === 'r' ? 'el doble' : 'más rápido'), 0); setPose('att_worried', 1500); }
+      if (e.turb === 'drop') { const pe = galley.querySelectorAll('.plate')[e.i]; if (pe) { pe.classList.remove('drop'); void pe.offsetWidth; pe.classList.add('drop'); } }
+      if (e.turb === 'end') { hideTurb(); if (e.ok) { toast('¡Buen manejo! +' + e.bonus + ' monedas', 1600); floater('+' + e.bonus, 888, 420); Sfx.play('coin'); setPose('att_cheer', 900); } else toast('Ya pasó la turbulencia', 1100); }
+      render(true);
+    }
     if (e.msg) { toast(e.msg, 1200); if (/molest/.test(e.msg)) setPose('att_worried', 1200); }
     if (e.serve) {
       render(true); setPose('att_cheer', 800);
       if (e.o.aisle === Kitchen.state.aisle) { const b = SEATS[e.o.idx]; floater('+' + e.gain, b.cx - 60, b.floor - b.w * 1.3); }
       else floater('+' + e.gain, 300, 760);
       Sfx.play('coin');
+      if (e.vip) toast('¡Pasajero VIP! Pago doble', 1400);
+      else if (e.combo >= 2) { const c = $('#combo'); c.textContent = '¡Combo x' + e.combo + '!'; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); }
     }
   });
 })();
