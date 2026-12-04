@@ -2321,7 +2321,7 @@ window.UI = (function () {
   $('#m-news').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; P.s.news24 = true; Settings.mode(b.dataset.m); modal('m-news', false); toast(b.dataset.m === 'manual' ? 'Modo manual ✋' : 'Modo automático 👆'); });
   const menuHud = chud('menu', {});
   menu.appendChild(el('img', { id: 'menu-att', src: A('attendant'), alt: 'Azafata chef', style: { position: 'absolute', left: '70px', top: '300px', height: '860px', width: 'auto', zIndex: 2 } }));
-  menu.appendChild(el('img', { src: A('logo'), alt: "Sky's Chef", style: { position: 'absolute', left: '640px', top: '110px', width: '540px', height: '540px', zIndex: 2, filter: 'drop-shadow(0 14px 0 rgba(26,18,48,.7))' } }));
+  menu.appendChild(el('img', { src: A('logo_banner'), alt: "Sky's Chef", class: 'menu-logo', style: { position: 'absolute', left: '478px', top: '84px', width: '820px', height: 'auto', zIndex: 2, filter: 'drop-shadow(0 14px 0 rgba(26,18,48,.7))' } }));
   const jugar = el('button', { class: 'btn btn-cream', style: { position: 'absolute', left: '600px', top: '670px', width: '620px', height: '170px', fontSize: '110px', color: '#c8382c', borderRadius: '40px', zIndex: 3 } }, 'JUGAR ▶');
   jugar.onclick = () => { Sfx.play('click'); go('mapa'); }; menu.appendChild(jugar);
   [['Recompensas', 'ic_gift', 'recomp'], ['Ranking', 'ic_people', 'ranking'], ['Logros', 'ic_trophy', 'logros'], ['Recetas', 'ic_book', 'recetas'], ['Tienda', 'ic_bag', 'tienda']].forEach(([n, ic, to], i) => {
@@ -3234,4 +3234,4 @@ window.addEventListener('DOMContentLoaded', () => {
   if (document.fonts) document.fonts.ready.then(() => UI.fitAll());
 });
 
-(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.5.0';})();
+(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.5.1';})();
