@@ -75,12 +75,14 @@
 
   <!-- Apodo para el ranking -->
   <div class="modal" id="m-alias">
-    <div class="px-panel" style="width:900px;padding:90px 60px 50px;display:flex;flex-direction:column;gap:30px;align-items:center">
-      <div class="mtitle">Tu apodo</div>
+    <div class="px-panel" style="width:1000px;padding:90px 60px 46px;display:flex;flex-direction:column;gap:22px;align-items:center">
+      <div class="mtitle">Tu cuenta</div>
       <button class="btn btn-red xclose" onclick="Sfx.play('click');UI.modal('m-alias',false)" aria-label="Cerrar">✕</button>
-      <div style="font-family:'DotGothic';font-size:38px;text-align:center">Así te verán los demás en el ranking.</div>
-      <input id="alias-in" maxlength="14" autocomplete="off" placeholder="Ej. Frito" style="width:100%;height:120px;font:700 60px Pixelify,monospace;text-align:center;border:8px solid var(--ink);border-radius:20px;background:#fff8ea;color:var(--ink)">
-      <button class="btn btn-gold" id="alias-ok" style="height:120px;width:100%;font-size:58px">Guardar</button>
+      <div class="acct-txt">Usa el <b>mismo apodo y PIN</b> en tu cel y en tu iPad para jugar con <b>la misma cuenta</b>: tu progreso se guarda en la nube.</div>
+      <div class="acct-row"><label>Apodo</label><input id="alias-in" maxlength="14" autocomplete="off" placeholder="Ej. Frito"></div>
+      <div class="acct-row"><label>PIN</label><input id="pin-in" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="4 números"></div>
+      <div class="acct-state" id="acct-state"></div>
+      <button class="btn btn-gold" id="alias-ok" style="height:116px;width:100%;font-size:52px">Guardar y sincronizar</button>
     </div>
   </div>
 
@@ -154,6 +156,7 @@
     <div class="px-panel" style="width:820px;padding:90px 70px 60px;display:flex;flex-direction:column;gap:30px">
       <div class="mtitle">Ajustes</div>
       <button class="btn btn-red xclose" onclick="Sfx.play('click');UI.modal('m-settings',false)" aria-label="Cerrar">✕</button>
+      <button class="btn btn-indigo" style="height:110px;font-size:42px" onclick="Sfx.play('click');UI.modal('m-settings',false);Screens.askAlias()">☁️ Cuenta (cel + iPad)</button>
       <button class="btn btn-cream" id="set-mode" style="height:120px;font-size:42px" onclick="Settings.mode()">Entrega: Automática</button>
       <button class="btn btn-gold" id="set-sound" style="height:120px;font-size:56px" onclick="Settings.sound()">Sonido: Sí</button>
       <button class="btn btn-cream" style="height:120px;font-size:56px" onclick="Sfx.play('click');UI.modal('m-settings',false);UI.modal('m-help')">Cómo jugar</button>

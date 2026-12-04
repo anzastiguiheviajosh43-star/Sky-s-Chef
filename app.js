@@ -1465,10 +1465,16 @@ window.Player = (function () {
   let s = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), Storage.load() || {});
   ['coins', 'gems', 'xp'].forEach(k => { if (!Number.isFinite(s[k])) s[k] = DEFAULT[k]; });   // repara datos dañados
   const listeners = [];
-  const save = () => { Storage.save(s); listeners.forEach(f => f()); };
+  const save = () => { s.savedAt = Date.now(); Storage.save(s); listeners.forEach(f => f()); };
   const api = {
     get s() { return s; }, UPGRADES, save,
     onChange(f) { listeners.push(f); },
+    /* carga el progreso de la nube (misma cuenta en otro cel); las preferencias de este aparato se quedan */
+    replace(data, at) {
+      const keep = {}; ['sound', 'serveMode', 'introSeen', 'news24', 'tipsSeen', 'acct'].forEach(k => { if (k in s) keep[k] = s[k]; });
+      s = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), data, keep); s.savedAt = at || Date.now();
+      Storage.save(s); listeners.forEach(f => f());
+    },
     fmt: (n) => Math.round(n).toLocaleString('en-US'),
     addCoins(n) { s.coins += n; save(); },
     addGems(n) { s.gems += n; save(); },
@@ -1983,6 +1989,9 @@ window.Online = (function () {
   init();
 
   const me = () => clean(Player.s.alias);
+  /* con cuenta (apodo + PIN) todos tus aparatos comparten un solo lugar en el ranking */
+  const acct = () => Player.s.acct && Player.s.acct.key;
+  const rid = () => acct() ? 'a_' + acct() : uid;
   /* ---------- Ranking general: puntos de chef = suma de tus mejores puntuaciones ---------- */
   async function top(kind) {
     if (!(await ready)) return null;
@@ -1991,7 +2000,7 @@ window.Online = (function () {
         ? db.collection('sky_daily').doc(Daily.today()).collection('runs').orderBy('score', 'desc').limit(50)
         : db.collection('sky_rank').orderBy('pts', 'desc').limit(50);
       const snap = await q.get();
-      return snap.docs.map(d => Object.assign({ id: d.id, me: d.id === uid }, JSON.parse(JSON.stringify(d.data()))));
+      return snap.docs.map(d => Object.assign({ id: d.id, me: d.id === rid() }, JSON.parse(JSON.stringify(d.data()))));
     } catch (e) { console.warn(e); return null; }
   }
   /* cuántos tienen más que tú (tu lugar aunque no estés en el top 50) */
@@ -2010,7 +2019,7 @@ window.Online = (function () {
     const pts = Player.chefPoints();
     if (pts <= 0) return;   // perfiles en 0 no aparecen en el ranking
     try {
-      const ref = db.collection('sky_rank').doc(uid);
+      const ref = db.collection('sky_rank').doc(rid());
       const prev = await ref.get(); const old = prev.exists ? (prev.data().pts || 0) : 0;
       if (prev.exists && pts <= old && prev.data().name === me()) return;
       await ref.set({ name: me(), pts: Math.max(pts, old), stars: Player.totalStars(), lvl: Player.s.level, at: Date.now() });
@@ -2020,7 +2029,7 @@ window.Online = (function () {
   async function submitDaily(score, won) {
     if (!me() || !(await ready)) return;
     try {
-      const ref = db.collection('sky_daily').doc(Daily.today()).collection('runs').doc(uid);
+      const ref = db.collection('sky_daily').doc(Daily.today()).collection('runs').doc(rid());
       const prev = await ref.get(); const old = prev.exists ? (prev.data().score || 0) : 0;
       if (prev.exists && score <= old && !(won && !prev.data().won)) return;
       await ref.set({ name: me(), score: Math.max(score, old), won: won || (prev.exists && prev.data().won) || false, at: Date.now() });
@@ -2035,7 +2044,7 @@ window.Online = (function () {
       const col = kind === 'daily' ? db.collection('sky_daily').doc(Daily.today()).collection('runs') : db.collection('sky_rank');
       const f = kind === 'daily' ? 'score' : 'pts';
       const snap = await col.where(f, '>=', oldV).get();
-      const rows = snap.docs.map(d => ({ id: d.id, v: d.data()[f] || 0 })).filter(r => r.id !== uid);
+      const rows = snap.docs.map(d => ({ id: d.id, v: d.data()[f] || 0 })).filter(r => r.id !== rid());
       const passed = rows.filter(r => r.v < newV && r.v >= oldV);
       if (!passed.length) return;
       const myPlace = rows.filter(r => r.v > newV).length + 1;
@@ -2048,9 +2057,66 @@ window.Online = (function () {
     } catch (e) { console.warn(e); }
   }
 
+  /* ---------- Cuenta: mismo progreso en cel y iPad (apodo + PIN) ---------- */
+  async function hash(key, pin) {
+    const b = new TextEncoder().encode('skychef|' + key + '|' + pin);
+    const h = await crypto.subtle.digest('SHA-256', b);
+    return Array.from(new Uint8Array(h)).map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  const keyOf = (alias) => clean(alias).toLowerCase().replace(/\s+/g, '');
+  const pack = () => { const o = JSON.parse(JSON.stringify(Player.s)); delete o.acct; return JSON.stringify(o); };
+  /* resultado: 'created' | 'loaded' | 'uploaded' | 'pin' | 'off' */
+  async function link(alias, pin) {
+    if (!(await ready)) return 'off';
+    const key = keyOf(alias), h = await hash(key, pin), ref = db.collection('sky_acct').doc(key);
+    const doc = await ref.get(); let res = 'created';
+    if (doc.exists) {
+      const v = doc.data(); if (v.h !== h) return 'pin';
+      if ((v.pts || 0) >= Player.chefPoints()) { const prevAcct = { key, h }; Player.s.acct = prevAcct; Player.replace(JSON.parse(v.save), v.at); res = 'loaded'; }
+      else res = 'uploaded';
+    }
+    const oldRid = uid;
+    Player.s.acct = { key, h }; Player.s.alias = clean(alias); Player.save();
+    if (res !== 'loaded') await upload(true);
+    /* el lugar viejo de este aparato en el ranking se pasa a la cuenta */
+    try { await db.collection('sky_rank').doc(oldRid).delete(); } catch (e) {}
+    await submit(); Push.touch();
+    return res;
+  }
+  let upT = 0, pulling = false;
+  async function upload(now) {
+    if (!acct() || !(await ready)) return;
+    clearTimeout(upT);
+    const go = async () => {
+      try {
+        const ref = db.collection('sky_acct').doc(acct()), cur = await ref.get();
+        if (cur.exists && cur.data().h !== Player.s.acct.h) return;
+        if (cur.exists && (cur.data().at || 0) > (Player.s.savedAt || 0)) return pull();   // la nube es más nueva
+        await ref.set({ h: Player.s.acct.h, name: me(), save: pack(), at: Player.s.savedAt || Date.now(), pts: Player.chefPoints() });
+      } catch (e) { console.warn(e); }
+    };
+    if (now) return go(); upT = setTimeout(go, 4000);
+  }
+  async function pull() {
+    if (!acct() || pulling || !(await ready) || (window.UI && UI.current === 'kitchen')) return;
+    pulling = true;
+    try {
+      const d = await db.collection('sky_acct').doc(acct()).get();
+      if (d.exists && d.data().h === Player.s.acct.h && (d.data().at || 0) > (Player.s.savedAt || 0) + 500) {
+        Player.replace(JSON.parse(d.data().save), d.data().at);
+        if (window.UI && UI.current && UI.current !== 'kitchen') UI.go(UI.current);
+        window.UI && UI.toast('☁️ Progreso actualizado de tu otro aparato', 2200);
+      }
+    } catch (e) { console.warn(e); }
+    pulling = false;
+  }
+  Player.onChange(() => { if (acct() && !pulling) upload(); });
+  ready.then(ok => ok && pull());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); else if (acct()) upload(true); });
+
   /* se sube solo al terminar cada vuelo */
   Kitchen.on('end', (r) => { if (r.level.daily) submitDaily(r.score, r.won); else submit(); });
-  return { ready, top, place, submit, submitDaily, get uid() { return uid; }, get db() { return db; }, get on() { return st.on; }, clean };
+  return { ready, top, place, submit, submitDaily, link, pull, upload, get rid() { return rid(); }, get uid() { return uid; }, get db() { return db; }, get on() { return st.on; }, clean };
 })();
 
 /* Avisos al cel (Web Push con el servidor de Cloudflare) */
@@ -2070,7 +2136,7 @@ window.Push = (function () {
   }
   async function save(sub) {
     if (!(await Online.ready) || !sub) return;
-    await Online.db.collection('sky_push').doc(Online.uid).set({ alias: Online.clean(Player.s.alias), sub: JSON.stringify(sub), at: Date.now() });
+    await Online.db.collection('sky_push').doc(Online.uid).set({ alias: Online.clean(Player.s.alias), acct: (Player.s.acct && Player.s.acct.key) || '', sub: JSON.stringify(sub), at: Date.now() });
   }
   async function enable() {
     try {
@@ -2087,7 +2153,11 @@ window.Push = (function () {
   }
   async function send(uids, msg) {
     if (!URLW || !uids.length) return;
-    const docs = await Promise.all(uids.slice(0, 30).map(id => Online.db.collection('sky_push').doc(id).get().catch(() => null)));
+    const col = Online.db.collection('sky_push'), docs = [];
+    for (const id of uids.slice(0, 30)) {
+      if (id.startsWith('a_')) { const q = await col.where('acct', '==', id.slice(2)).get().catch(() => null); if (q) docs.push(...q.docs); }
+      else docs.push(await col.doc(id).get().catch(() => null));
+    }
     const subs = [], ids = [], old = Date.now() - 60 * 86400000;
     docs.forEach(d => { if (!d || !d.exists) return; const v = d.data(); if ((v.at || 0) < old) return; try { subs.push(JSON.parse(v.sub)); ids.push(d.id); } catch (e) {} });
     if (!subs.length) return;
@@ -2566,7 +2636,7 @@ window.UI = (function () {
   const RK = panelScreen('ranking', 'Ranking');
   screens.ranking.show = () => { RK.layout(); renderRank(); };
   const rkSide = el('div', { class: 'pnl-side', style: { top: '520px' } }); RK.sec.appendChild(rkSide);
-  rkSide.innerHTML = `<button class="btn btn-indigo" data-k="alias">✎ Apodo</button><button class="btn btn-gold" data-k="push">🔔 Avisos</button><div class="rk-note" id="rk-note"></div>`;
+  rkSide.innerHTML = `<button class="btn btn-indigo" data-k="alias">☁️ Cuenta</button><button class="btn btn-gold" data-k="push">🔔 Avisos</button><div class="rk-note" id="rk-note"></div>`;
   const rkLeft = el('div', { class: 'rk-left' }); RK.sec.appendChild(rkLeft);
   rkLeft.innerHTML = `<button class="rk-tab" data-t="general"><img src="${A('ic_trophy')}" alt="">General</button><button class="rk-tab" data-t="daily"><img src="${A('chest_closed')}" alt="">Reto de hoy</button><div class="rk-me" id="rk-me"></div>`;
   rkLeft.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; Sfx.play('click'); rkTab = b.dataset.t; renderRank(); });
@@ -2578,12 +2648,23 @@ window.UI = (function () {
     toast((await Push.enable()) ? '🔔 Avisos activados' : 'No se pudieron activar los avisos', 2400); renderRank();
   });
   function askAlias(after) {
-    $('#alias-in').value = P.s.alias || ''; modal('m-alias'); setTimeout(() => $('#alias-in').focus(), 100);
+    $('#alias-in').value = P.s.alias || ''; $('#pin-in').value = '';
+    $('#acct-state').innerHTML = P.s.acct ? '☁️ Esta cuenta ya está sincronizada en este aparato' : '';
+    modal('m-alias'); setTimeout(() => $('#alias-in').focus(), 100);
     $('#alias-ok').onclick = async () => {
-      const v = Online.clean($('#alias-in').value); if (v.length < 2) return toast('Escribe al menos 2 letras');
-      P.s.alias = v; P.save(); modal('m-alias', false); Sfx.play('coin'); toast('¡Listo, ' + v + '!');
-      await Online.submit(); const b = Daily.best(); if (b.tries) await Online.submitDaily(b.best, b.won);
-      Push.touch(); if (UI.current === 'ranking') renderRank(); if (after) after();
+      const v = Online.clean($('#alias-in').value), pin = $('#pin-in').value.replace(/\D/g, '');
+      if (v.length < 2) return toast('Escribe al menos 2 letras');
+      if (pin.length !== 4) return toast('El PIN debe tener 4 números');
+      const btn = $('#alias-ok'); btn.disabled = true; btn.textContent = 'Conectando…';
+      let r; try { r = await Online.link(v, pin); } catch (e) { r = 'off'; }
+      btn.disabled = false; btn.textContent = 'Guardar y sincronizar';
+      if (r === 'pin') { Sfx.play('buzz'); return toast('Ese apodo ya tiene cuenta y el PIN no coincide', 2600); }
+      if (r === 'off') { Sfx.play('buzz'); return toast('Sin conexión, intenta de nuevo', 2200); }
+      modal('m-alias', false); Sfx.play('coin');
+      toast(r === 'loaded' ? '☁️ ¡Cargamos tu progreso, ' + v + '!' : r === 'uploaded' ? '☁️ Subimos tu progreso a tu cuenta' : '☁️ ¡Cuenta creada, ' + v + '!', 2600);
+      const b = Daily.best(); if (b.tries) await Online.submitDaily(b.best, b.won);
+      if (UI.current === 'ranking') renderRank(); else if (UI.current !== 'kitchen') UI.go(UI.current);
+      if (after) after();
     };
   }
   window.Screens.askAlias = askAlias;
@@ -3153,4 +3234,4 @@ window.addEventListener('DOMContentLoaded', () => {
   if (document.fonts) document.fonts.ready.then(() => UI.fitAll());
 });
 
-(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.4.1';})();
+(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.5.0';})();
