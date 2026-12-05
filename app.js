@@ -2317,8 +2317,15 @@ window.UI = (function () {
   const menu = register('menu', 'bg_menu', () => { menuHud(); $('#menu-alert').style.display = P.dailyAvailable() ? 'grid' : 'none'; $('#menu-att').src = A(SHOP.uniform() || 'attendant'); const b = Daily.best(); $('#menu-daily-sub').textContent = b.won ? '✓ Completado · ' + fmt(b.best) : 'Premio: ' + Daily.REWARD.gems + ' gemas'; dailyBtn.classList.toggle('done', b.won); menuBadge();
     /* novedades de la actualización (una vez) */
     if (!P.s.news24 && !document.querySelector('.modal.on')) { setTimeout(() => modal('m-news'), 400); }
+    else askAcctOnce();
   });
-  $('#m-news').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; P.s.news24 = true; Settings.mode(b.dataset.m); modal('m-news', false); toast(b.dataset.m === 'manual' ? 'Modo manual ✋' : 'Modo automático 👆'); });
+  $('#m-news').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; P.s.news24 = true; Settings.mode(b.dataset.m); modal('m-news', false); toast(b.dataset.m === 'manual' ? 'Modo manual ✋' : 'Modo automático 👆'); setTimeout(askAcctOnce, 900); });
+  /* al entrar, si este aparato no tiene cuenta, pide apodo y PIN (una vez cada que abres la app) */
+  let acctAsked = false;
+  function askAcctOnce() {
+    if (acctAsked || P.s.acct || UI.current !== 'menu') return;
+    acctAsked = true; setTimeout(() => { if (!document.querySelector('.modal.on') && UI.current === 'menu') Screens.askAlias(); }, 500);
+  }
   const menuHud = chud('menu', {});
   menu.appendChild(el('img', { id: 'menu-att', src: A('attendant'), alt: 'Azafata chef', style: { position: 'absolute', left: '70px', top: '300px', height: '860px', width: 'auto', zIndex: 2 } }));
   menu.appendChild(el('img', { src: A('logo_banner'), alt: "Sky's Chef", class: 'menu-logo', style: { position: 'absolute', left: '478px', top: '84px', width: '820px', height: 'auto', zIndex: 2, filter: 'drop-shadow(0 14px 0 rgba(26,18,48,.7))' } }));
@@ -3234,4 +3241,4 @@ window.addEventListener('DOMContentLoaded', () => {
   if (document.fonts) document.fonts.ready.then(() => UI.fitAll());
 });
 
-(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.5.1';})();
+(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.5.2';})();
