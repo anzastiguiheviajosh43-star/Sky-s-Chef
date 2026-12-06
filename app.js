@@ -1408,7 +1408,8 @@ window.SHOP = {
     box.innerHTML = '';
     const put = (img, list) => list.forEach(pos => { const i = document.createElement('img'); i.src = UI.A(img); i.alt = '';
       Object.assign(i.style, { left: pos.left + 'px', top: pos.top + 'px', width: pos.width + 'px', zIndex: pos.z || 2, transform: pos.flip ? 'scaleX(-1)' : '' }); box.appendChild(i); });
-    ['dc_ventana', 'dc_bonsai', 'dc_faroles', 'dc_campana'].forEach(id => { if (this.shown(id)) put(id, this.DECO_POS[id]); });
+    /* las cortinas no van en la cabina: cada avión tiene las ventanas en otro lugar (se lucen en tu cuarto) */
+    ['dc_bonsai', 'dc_faroles', 'dc_campana'].forEach(id => { if (this.shown(id)) put(id, this.DECO_POS[id]); });
     const c = this.equipped('cart'); if (c && this.shown(c)) put(c, this.DECO_POS.cart);
     if (this.shown('pet_salchi')) put('pet_salchi', this.DECO_POS.pet_salchi);
   }
@@ -2237,6 +2238,7 @@ window.UI = (function () {
     return sec;
   }
   function go(name, arg) {
+    fit(); window.scrollTo(0, 0);
     if (current && current !== name) prev = current;
     Object.values(screens).forEach(s => s.el.classList.remove('on'));
     const s = screens[name]; s.el.classList.add('on'); current = name;
@@ -2657,7 +2659,7 @@ window.UI = (function () {
   function askAlias(after) {
     $('#alias-in').value = P.s.alias || ''; $('#pin-in').value = '';
     $('#acct-state').innerHTML = P.s.acct ? '☁️ Esta cuenta ya está sincronizada en este aparato' : '';
-    modal('m-alias'); setTimeout(() => $('#alias-in').focus(), 100);
+    modal('m-alias');
     $('#alias-ok').onclick = async () => {
       const v = Online.clean($('#alias-in').value), pin = $('#pin-in').value.replace(/\D/g, '');
       if (v.length < 2) return toast('Escribe al menos 2 letras');
@@ -3233,6 +3235,8 @@ window.addEventListener('DOMContentLoaded', () => {
   const refit = () => { UI.fit(); [80, 250, 600, 1200].forEach(t => setTimeout(UI.fit, t)); };
   addEventListener('resize', refit); addEventListener('orientationchange', refit); addEventListener('pageshow', refit);
   if (window.visualViewport) visualViewport.addEventListener('resize', refit);
+  /* al cerrar el teclado del iPhone la pantalla se quedaba chica o recorrida: se reacomoda */
+  document.addEventListener('focusout', () => { [60, 350, 800].forEach(t => setTimeout(() => { window.scrollTo(0, 0); refit(); }, t)); });
   if (window.ResizeObserver) new ResizeObserver(() => UI.fit()).observe(document.documentElement);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refit(); });
   setInterval(() => { const W = document.getElementById('stage').getBoundingClientRect(); if (Math.abs(W.width - innerWidth) > 4 && Math.abs(W.height - innerHeight) > 4) UI.fit(); }, 1000);
@@ -3241,4 +3245,4 @@ window.addEventListener('DOMContentLoaded', () => {
   if (document.fonts) document.fonts.ready.then(() => UI.fitAll());
 });
 
-(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.5.2';})();
+(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.5.3';})();
