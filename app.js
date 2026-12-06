@@ -1968,6 +1968,92 @@ window.ACHV = (function () {
   return { week, weekItems, fixedItems, claim, claimable, add, max, hook, daysLeft, weekId };
 })();
 
+/* ==== js/core/haptics.js ==== */
+/* Vibración: Android usa navigator.vibrate con patrones; iPhone (iOS 18+) da un toquecito
+   del sistema con un interruptor oculto, y solo cuando el jugador está tocando algo. iPad no vibra. */
+window.Haptics = (function () {
+  const canVib = 'vibrate' in navigator;
+  const isIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const LEVELS = ['off', 'suave', 'normal', 'fuerte'], SCALE = { suave: 0.6, normal: 1, fuerte: 1.6 };
+  const level = () => (window.Player && Player.s.vibe) || 'normal';
+  /* patrones en milisegundos: vibra, pausa, vibra… */
+  const P = {
+    tap: [12], tic: [8], double: [15, 60, 15], no: [25, 50, 25], err3: [20, 40, 20, 40, 20],
+    long: [260], vipIn: [15, 50, 15, 50, 60], vipServe: [30, 50, 30], pulse: [40],
+    warn: [80, 120, 80], turbY: [40, 90, 40, 90, 40, 90, 40, 90, 40], turbR: [140, 50, 140, 50, 140, 50, 140, 50, 140],
+    drop: [90], chest: [20, 40, 20, 40, 20, 40, 140], levelUp: [400], combo: (n) => Array(n * 2 - 1).fill(18).map((v, i) => i % 2 ? 45 : v),
+    stars: (n) => Array(Math.max(1, n) * 2 - 1).fill(40).map((v, i) => i % 2 ? 120 : v)
+  };
+  let sw = null;
+  function iosTap() {
+    try {
+      if (!sw) { sw = document.createElement('label'); sw.style.display = 'none'; sw.setAttribute('aria-hidden', 'true'); const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); sw.appendChild(i); document.body.appendChild(sw); }
+      sw.click();
+    } catch (e) {}
+  }
+  let lastExplicit = 0;
+  function fire(name, arg, fromSfx) {
+    const lv = level(); if (lv === 'off') return;
+    const now = performance.now();
+    if (fromSfx && now - lastExplicit < 90) return;      // ya vibró algo más específico
+    if (!fromSfx) lastExplicit = now;
+    let pat = P[name]; if (typeof pat === 'function') pat = pat(arg); if (!pat) return;
+    if (canVib) { try { navigator.vibrate(pat.map(v => Math.round(v * SCALE[lv]))); } catch (e) {} }
+    else if (isIOS) iosTap();
+  }
+
+  /* sonidos que ya existen → vibración (los toques solo dentro del vuelo) */
+  function hookSfx() {
+    if (!window.Sfx || hookSfx.done) return; hookSfx.done = true;
+    const play = Sfx.play.bind(Sfx);
+    const MAP = { buzz: 'no', angry: 'long', ready: 'double', coin: 'double', serve: 'tap' };
+    Sfx.play = function (n, ...r) {
+      const inFlight = window.UI && UI.current === 'kitchen';
+      if (n === 'click' && inFlight) fire('tic', 0, true);
+      else if (MAP[n] && (inFlight || n === 'coin')) fire(MAP[n], 0, true);
+      return play(n, ...r);
+    };
+  }
+
+  /* eventos del vuelo */
+  function hookKitchen() {
+    if (!window.Kitchen || hookKitchen.done) return; hookKitchen.done = true;
+    const warned = new WeakSet(); let lastSec = -1, turbLoop = 0;
+    Kitchen.on('event', (e) => {
+      if (e.serve) { if ([3, 5, 10].includes(e.combo)) fire('combo', e.combo === 10 ? 5 : e.combo === 5 ? 4 : 3); else fire(e.vip ? 'vipServe' : 'tap'); }
+      if (e.vipIn) fire('vipIn');
+      if (e.msg && /quem/.test(e.msg)) fire('long');
+      if (e.msg && /^Pidió/.test(e.msg)) fire('err3');
+      if (e.turb === 'warn') fire('warn');
+      if (e.turb === 'drop') fire('drop');
+      if (e.turb === 'start') {
+        clearInterval(turbLoop);
+        const k = e.kind, go = () => { const s = Kitchen.state; if (!s || !s.tb || s.paused) return; fire(k === 'r' ? 'turbR' : 'turbY'); };
+        go(); turbLoop = setInterval(() => { if (!Kitchen.state.tb) clearInterval(turbLoop); else go(); }, 1000);
+      }
+      if (e.turb === 'end') clearInterval(turbLoop);
+    });
+    Kitchen.on('tick', (s) => {
+      if (!s || s.paused) return;
+      /* pasajero a punto de enojarse */
+      Orders.all().forEach(o => { if (Orders.ACTIVE.includes(o.state) && o.pat < 22 && !warned.has(o)) { warned.add(o); fire('pulse'); } else if (o.pat >= 40 && warned.has(o)) warned.delete(o); });
+      /* últimos 10 segundos */
+      const sec = Math.ceil(s.time); if (sec <= 10 && sec > 0 && sec !== lastSec) { lastSec = sec; fire('tic'); } else if (sec > 10) lastSec = -1;
+    });
+    Kitchen.on('end', (r) => {
+      clearInterval(turbLoop); try { canVib && navigator.vibrate(0); } catch (e) {}
+      setTimeout(() => { if (r.won) fire('stars', r.stars); }, 700);
+      if (r.levelUp) setTimeout(() => fire('levelUp'), 2200);
+    });
+  }
+  function init() { hookSfx(); hookKitchen(); }
+  init();
+  return {
+    fire, init, LEVELS, level, isIOS, canVib,
+    cycle() { const i = LEVELS.indexOf(level()); Player.s.vibe = LEVELS[(i + 1) % LEVELS.length]; Player.save(); fire('double'); return Player.s.vibe; }
+  };
+})();
+
 /* ==== js/net/online.js ==== */
 /* Ranking en línea (Firebase) y avisos al cel cuando alguien te rebasa.
    Si no hay internet o no hay configuración, el juego sigue funcionando sin ranking. */
@@ -2782,7 +2868,7 @@ window.UI = (function () {
   $('#ch-open').addEventListener('click', () => {
     const o = $('#ch-open'), img = o.querySelector('img'), tx = o.querySelector('.rw-txt'), tap = o.querySelector('.rw-tap');
     if (chestState === 'closed') {
-      chestState = 'anim'; tap.style.visibility = 'hidden'; img.className = ''; img.src = A('chest_ajar'); Sfx.play('click');
+      chestState = 'anim'; Haptics.fire('chest'); tap.style.visibility = 'hidden'; img.className = ''; img.src = A('chest_ajar'); Sfx.play('click');
       setTimeout(() => {
         img.src = A('chest_open'); img.className = 'pop'; Sfx.play('coin');
         tx.innerHTML = `<span class="mq">${chestLines.join(' · ')}</span>`;
@@ -2887,7 +2973,12 @@ window.UI = (function () {
       P.s.serveMode = v || (P.s.serveMode === 'manual' ? 'auto' : 'manual'); P.save(); Sfx.play('click');
       Settings.paintMode(); if (!v) toast(P.s.serveMode === 'manual' ? 'Manual: toca el plato y luego al pasajero' : 'Automática: el plato va con quien lo pidió primero', 2000);
     },
-    paintMode() { const b = $('#set-mode'); if (b) b.textContent = 'Entrega: ' + (P.s.serveMode === 'manual' ? 'Manual ✋' : 'Automática 👆'); },
+    vibe() {
+      const v = Haptics.cycle(); Sfx.play('click'); Settings.paintMode();
+      toast(v === 'off' ? 'Vibración apagada' : Haptics.canVib ? 'Vibración ' + v : Haptics.isIOS ? 'En iPhone vibra con un toquecito al tocar (el iPad no vibra)' : 'Este aparato no vibra', 2200);
+    },
+    paintMode() {
+      const vb = $('#set-vibe'); if (vb) { const v = Haptics.level(); vb.textContent = 'Vibración: ' + (v === 'off' ? 'Apagada' : v[0].toUpperCase() + v.slice(1)); } const b = $('#set-mode'); if (b) b.textContent = 'Entrega: ' + (P.s.serveMode === 'manual' ? 'Manual ✋' : 'Automática 👆'); },
     sound() { P.s.sound = !P.s.sound; Sfx.set(P.s.sound); Music.set(P.s.sound); P.save(); $('#set-sound').textContent = 'Sonido: ' + (P.s.sound ? 'Sí' : 'No'); },
     reset(btn) {
       btn = btn || document.getElementById('set-reset');
@@ -3245,4 +3336,4 @@ window.addEventListener('DOMContentLoaded', () => {
   if (document.fonts) document.fonts.ready.then(() => UI.fitAll());
 });
 
-(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.5.3';})();
+(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.6.0';})();

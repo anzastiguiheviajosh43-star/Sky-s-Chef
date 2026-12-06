@@ -680,3 +680,8 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 .acct-row input{height:104px;font:700 54px Pixelify,monospace;text-align:center;border:8px solid var(--ink);border-radius:20px;background:#fff8ea;color:var(--ink);min-width:0}
 .acct-state{min-height:36px;font-family:'DotGothic';font-size:30px;color:#2a8a4a}
 #m-settings .px-panel>.btn:not(.xclose){height:100px!important;font-size:40px!important}
+/* ajustes en dos columnas para que quepan todos los botones */
+#m-settings .px-panel{width:1240px!important;display:grid!important;grid-template-columns:1fr 1fr;gap:24px 28px!important;padding-top:96px!important}
+#m-settings .px-panel>.mtitle,#m-settings .px-panel>.xclose{grid-column:auto}
+#m-settings .px-panel>div:last-child,#m-settings .px-panel>.btn-indigo:last-of-type{grid-column:1/3}
+#m-settings .px-panel>.btn:not(.xclose){height:112px!important;font-size:40px!important;margin:0!important}
