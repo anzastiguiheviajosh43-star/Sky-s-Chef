@@ -33,7 +33,8 @@ window.Sfx = (function () {
     win: () => tone([523, 659, 784, 1046, 1319], 'square', 0.6, 0.08),
     lose: () => tone([392, 330, 262, 196], 'triangle', 0.7, 0.09)
   };
-  return { play: (k) => { try { S[k] && S[k](); } catch (e) {} }, set: (v) => { on = v; }, get on() { return on; } };
+  return { play: (k) => { try { if (ctx && ctx.state === 'suspended') ctx.resume(); S[k] && S[k](); } catch (e) {} },
+    unlock() { try { ensure(); if (ctx && ctx.state !== 'running') ctx.resume(); } catch (e) {} }, set: (v) => { on = v; }, get on() { return on; } };
 })();
 
 /* Música de fondo en todo el juego: al terminar una pista entra otra al azar.
@@ -51,9 +52,10 @@ window.Music = (function () {
   a.addEventListener('ended', next);
   a.addEventListener('error', () => setTimeout(next, 500));
   function start() { if (started) return; started = true; next(); }
-  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, start, { once: true }));
-  /* si el sistema la detuvo (llamada, otra app), cualquier toque la retoma */
-  addEventListener('pointerdown', () => { if (started && a.paused) play(); });
+  /* en iPhone el permiso para sonar llega al SOLTAR el dedo (touchend/click), no al apoyarlo */
+  const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'];
+  function kick() { window.Sfx && Sfx.unlock && Sfx.unlock(); if (!started) start(); else if (a.paused || a.ended) { if (a.ended || !a.src) next(); else play(); } }
+  GESTURES.forEach(ev => addEventListener(ev, kick, { capture: true, passive: true }));
   /* respaldo: si se quedó parada sin razón, la vuelve a poner */
   setInterval(() => { if (started && on && !held && !document.hidden && (a.paused || a.ended)) { if (a.ended || (a.duration && a.currentTime >= a.duration - 0.3)) next(); else play(); } }, 2000);
   return {
@@ -1708,6 +1710,20 @@ window.Kitchen = (function () {
   const A = {
     ingredient(id) {
       const ing = INGREDIENTS[id];
+      /* hay ingredientes que unas recetas usan crudos y otras cocinados (p. ej. harina de yuca, verduras):
+         si un plato ya va armando una receta que lo pide crudo, va directo al plato; si no, se cocina */
+      if (ing.cook) {
+        const menu = L.menu.map(r => RecipesData.get(r));
+        const raw = menu.some(r => r.parts.includes(id)), cooked = menu.some(r => r.parts.includes(ing.becomes));
+        if (raw) {
+          const fits = (p) => !p.dish && RecipesData.canBecome(p.parts.concat(id), L.menu);
+          let i = -1;
+          if (!cooked) i = plateFor(id);
+          else if (st.sel >= 0 && st.plates[st.sel].parts.length && fits(st.plates[st.sel])) i = st.sel;
+          else i = st.plates.findIndex(p => p.parts.length && fits(p));
+          if (i >= 0) { addToPlate(i, id); Sfx.play('add'); sync(); return emit('tick', st); }
+        }
+      }
       if (ing.cook) {
         const s = st.stations.find(x => x.type === ing.cook && x.status === 'idle');
         if (!s) { Sfx.play('buzz'); const n = STATIONS[ing.cook].name.toLowerCase(), many = st.stations.filter(x => x.type === ing.cook).length > 1; return emit('event', { msg: many ? 'Todas las hornillas de ' + n + ' están ocupadas' : 'La ' + n + ' está ocupada' }); }
@@ -2623,7 +2639,7 @@ window.UI = (function () {
         <div class="rec-row"><img src="${A('ic_clock')}" alt=""><span>${RecipesData.cookTimeText(r)}</span></div>
         <div class="rec-row"><img src="${A('ic_coin')}" alt=""><span>${Math.round(r.price * 0.3) + 8 * lv} monedas + propina</span></div>
         <div class="rec-row">${stars(r.difficulty, 40)}<span>Dificultad ${r.difficulty}/3</span></div></div>
-      <ol class="rec-steps">${r.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>`;
+      <ol class="rec-steps">${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>${rawNote(r)}</div>`;
   }
   recList.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (!b) return; Sfx.play('click'); recSel = b.dataset.r; renderRec(); });
 
@@ -3120,7 +3136,7 @@ window.UI = (function () {
     const steps = r.parts.map(part => {
       const rw = raw(part);
       if (rw) { const stn = INGREDIENTS[rw].cook; return `<span class="ht-step"><img src="${A(INGREDIENTS[rw].icon)}" alt="${INGREDIENTS[rw].name}">→<img class="st" src="${A(STATIONS[stn].icon)}" alt="${STATIONS[stn].name}">→<img src="${A(INGREDIENTS[part].icon)}" alt="${INGREDIENTS[part].name}"></span>`; }
-      return `<span class="ht-step"><img src="${A(INGREDIENTS[part].icon)}" alt="${INGREDIENTS[part].name}"></span>`;
+      return `<span class="ht-step ${INGREDIENTS[part].cook ? 'rawp' : ''}"><img src="${A(INGREDIENTS[part].icon)}" alt="${INGREDIENTS[part].name}"></span>`;
     });
     return steps.join('+') + `=<img src="${A(r.dish)}" alt="${r.name}">`;
   }
@@ -3128,6 +3144,9 @@ window.UI = (function () {
     const cooked = r.parts.map(raw).filter(Boolean).map(rw => INGREDIENTS[rw].name.toLowerCase() + ' en la ' + STATIONS[INGREDIENTS[rw].cook].name.toLowerCase());
     return (cooked.length ? 'Cocina ' + cooked.join(' y ') + ', tócala cuando brille verde' : 'No necesita estación') + (r.parts.length > cooked.length ? ' y agrega lo demás al plato.' : '.');
   }
+  /* ingredientes que en esta receta van SIN cocinar aunque en otras se cocinen */
+  const rawParts = (r) => r.parts.filter(x => INGREDIENTS[x] && INGREDIENTS[x].cook);
+  window.rawNote = (r) => rawParts(r).map(x => `<div class="raw-note"><img src="${A(INGREDIENTS[x].icon)}" alt=""><span><b>¡Ojo! ${INGREDIENTS[x].name}</b> va <u>sin cocinar</u>. Tócalo al <u>final</u>, cuando el plato ya lleve lo demás.</span></div>`).join('');
   /* Recetario: lista de platillos a la izquierda, receta del elegido a la derecha */
   let glSel = null;
   function glCard() {
@@ -3136,14 +3155,16 @@ window.UI = (function () {
     $('#gl-card').innerHTML = `${!seen[glSel] ? '<span class="ht-new">NUEVO</span>' : ''}
       <div class="gl-name">${r.name}</div><div class="gl-tag">${r.tag || ''}</div>
       <div class="gl-body"><img class="gl-dish" src="${A(r.dish)}" alt="${r.name}">
-        <div><div class="ht-flow gl-flow">${flow(r)}</div><div class="gl-tip">${tip(r)}</div>
+        <div><div class="ht-flow gl-flow">${flow(r)}</div>${rawNote(r)}<div class="gl-tip">${tip(r)}</div>
         <ol class="gl-steps">${(r.steps || []).map(x => `<li>${x}</li>`).join('')}</ol></div></div>`;
   }
-  function openHowTo(auto) {
+  let howList = null;
+  function openHowTo(auto, list, first, title) {
     const s = Kitchen.state; if (!s || s.over) return;
     if (!s.paused) Kitchen.A.pause();
-    const seen = Player.s.seenRec || {}, menu = Kitchen.level.menu;
-    glSel = menu.find(id => !seen[id]) || (menu.includes(glSel) ? glSel : menu[0]);
+    const seen = Player.s.seenRec || {}, menu = howList = list || Kitchen.level.menu;
+    glSel = first || menu.find(id => !seen[id]) || (menu.includes(glSel) ? glSel : menu[0]);
+    const tt = $('#m-howto .mtitle'); if (tt) tt.textContent = title || 'Recetario del vuelo';
     $('#gl-list').innerHTML = menu.map(id => { const r = RecipesData.get(id);
       return `<button class="gl-item ${!seen[id] ? 'new' : ''}" data-r="${id}"><img src="${A(r.dish)}" alt="">${r.name}${!seen[id] ? '<i>NUEVO</i>' : ''}</button>`; }).join('');
     glCard();
@@ -3153,7 +3174,7 @@ window.UI = (function () {
   $('#gl-list').addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (!b) return; Sfx.play('click'); glSel = b.dataset.r; glCard(); });
   $('#ht-go').addEventListener('click', () => {
     Sfx.play('click'); modal('m-howto', false);
-    Player.s.seenRec = Player.s.seenRec || {}; Kitchen.level.menu.forEach(id => Player.s.seenRec[id] = true); Player.save();
+    Player.s.seenRec = Player.s.seenRec || {}; (howList || Kitchen.level.menu).forEach(id => Player.s.seenRec[id] = true); Player.save();
     Kitchen.A.resume();
   });
   /* bienvenida (una sola vez) y luego el recetario si hay platillos nuevos */
@@ -3166,8 +3187,20 @@ window.UI = (function () {
   });
   function maybeHowTo() {
     if (!Player.s.introSeen) { introFromGame = true; Kitchen.A.pause(); return setTimeout(() => modal('m-intro'), 350); }
-    const seen = Player.s.seenRec || {};
-    if (Kitchen.level.menu.some(id => !seen[id])) setTimeout(() => openHowTo(true), 350);
+    const seen = Player.s.seenRec || {}, L = Kitchen.level, P = Player.s;
+    const dual = (id) => rawParts(RecipesData.get(id)).length > 0;
+    /* reto diario: si hoy hay recetas con ingrediente crudo, recordatorio (una vez al día) */
+    if (L.daily) {
+      const today = new Date().toDateString(), d = L.menu.filter(dual);
+      if (d.length && P.dailyRecTip !== today) { P.dailyRecTip = today; Player.save(); return setTimeout(() => openHowTo(true, L.menu, d[0], '¡Ojo con estas recetas!'), 350); }
+    }
+    /* primera vez en un país: recordatorio con todas sus recetas */
+    else if (L.city && !(P.cityRecTip || {})[L.city]) {
+      P.cityRecTip = Object.assign(P.cityRecTip || {}, { [L.city]: true }); Player.save();
+      const all = RECIPES.filter(r => (r.mx ? 'cdmx' : r.city || 'tokio') === L.city).map(r => r.id);
+      return setTimeout(() => openHowTo(true, all, all.find(dual) || L.menu[0], 'Recetas de ' + Levels.city(L.city).name), 350);
+    }
+    if (L.menu.some(id => !seen[id])) setTimeout(() => openHowTo(true), 350);
   }
 
   /* decoraciones y mascota visibles dentro de la cabina */
@@ -3336,4 +3369,4 @@ window.addEventListener('DOMContentLoaded', () => {
   if (document.fonts) document.fonts.ready.then(() => UI.fitAll());
 });
 
-(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.6.0';})();
+(function(){var v=document.getElementById('app-ver');if(v)v.textContent='2.6.3';})();

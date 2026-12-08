@@ -685,3 +685,15 @@ button{font-family:inherit;cursor:pointer;padding:0;border:0;background:none;col
 #m-settings .px-panel>.mtitle,#m-settings .px-panel>.xclose{grid-column:auto}
 #m-settings .px-panel>div:last-child,#m-settings .px-panel>.btn-indigo:last-of-type{grid-column:1/3}
 #m-settings .px-panel>.btn:not(.xclose){height:112px!important;font-size:40px!important;margin:0!important}
+.rec-steps .rec-raw{list-style:none;margin-left:-40px;color:#c0501a;font-size:.85em}.rec-raw b{color:inherit}
+
+/* aviso de ingrediente que va sin cocinar */
+.raw-note{display:flex;align-items:center;gap:16px;margin:12px 0;padding:12px 18px;background:repeating-linear-gradient(-45deg,#ffe58a 0 22px,#ffd35c 22px 44px);border:6px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 rgba(42,30,46,.5);animation:rawp 1.2s steps(2) infinite}
+.raw-note img{width:70px;height:70px;flex:none;object-fit:contain;image-rendering:pixelated;background:#fff8ea;border:4px solid var(--ink);border-radius:12px;padding:4px}
+.raw-note span{font-family:'DotGothic';font-size:28px;line-height:1.25;color:var(--ink)}
+.raw-note b{font-family:inherit;color:#b8302a}.raw-note u{font-family:inherit;text-decoration-thickness:3px}
+@keyframes rawp{50%{box-shadow:0 6px 0 rgba(42,30,46,.5),0 0 0 6px rgba(255,200,60,.55)}}
+.ht-step.rawp img{outline:5px dashed #e0483e;outline-offset:2px;border-radius:8px}
+.rec-v2 .raw-note{margin:8px 0 0;padding:8px 14px}.rec-v2 .raw-note span{font-size:26px}.rec-v2 .raw-note img{width:58px;height:58px}
+.rec-v2 .rec-grid>.raw-note{grid-column:1/3;margin:0}.rec-v2 .rec-grid:has(>.raw-note){grid-template-rows:auto 1fr auto}.rec-v2 .rec-grid:has(>.raw-note) .rec-art{width:290px;height:290px}.rec-v2 .rec-grid:has(>.raw-note) .rec-art img{width:250px;height:250px}
+.rec-v2 .rec-grid:has(>.raw-note){gap:16px 34px}.rec-v2 .rec-grid:has(>.raw-note) .rec-steps{font-size:30px;line-height:1.25;padding:10px 20px 10px 62px}
